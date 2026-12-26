@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>FP16 vs BF16: which 16 bits do you throw away? — Ethan Soh</title>
+  <meta name="description" content="Two ways to halve the size of a model, and what each one breaks when you train." />
+  <meta property="og:title" content="FP16 vs BF16: which 16 bits do you throw away? — Ethan Soh" />
+  <meta property="og:description" content="Two ways to halve the size of a model, and what each one breaks when you train." />
+  <meta property="og:image" content="https://ethansoh.com/ethan-photo.png" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,12 92,86 8,86' fill='%231d1d1f'/></svg>" />
+  <link rel="stylesheet" href="../style.css?v=20" />
+  <link rel="stylesheet" href="../blog.css?v=3" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-nav">
+    <nav class="container" aria-label="Main">
+      <a class="site-name" href="../index.html">Ethan Soh</a>
+      <ul>
+        <li><a href="../index.html#work">Work</a></li>
+        <li class="nav-extra"><a href="../index.html#open-source">Code</a></li>
+        <li class="nav-extra"><a href="../index.html#certs">Certs</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../blog.html" aria-current="true">Blog</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="post">
+    <article class="container">
+      <header class="post-head">
+        <p class="post-meta">Machine learning · <time datetime="2026-12-26">26 December 2026</time></p>
+        <h1>FP16 vs BF16: which 16 bits do you throw away?</h1>
+      </header>
+      <div class="cover wide" style="view-transition-name: cover-fp16-vs-bf16"><picture><source media="(max-width: 720px)" srcset="assets/fp16-cover-small.svg" /><img src="assets/fp16-cover.svg" width="1080" height="500" alt="The 32 bits of the number 1.3. The first 16 stay dark and yellow, and the last 16 drop away in grey." /></picture></div>
+      <div class="prose paper">
+        <p>A model is mostly a giant pile of numbers. Store each one in 16 bits instead of 32 and the pile halves: 7 billion weights go from 28 GB to 14 GB.</p>
+        <p>There are two popular ways to do it. BF16 chops the last 16 bits off. FP16 takes bits from two different places. That one choice decides what breaks when you train.</p>
+        <h2 id="what-the-32-bits-carry">What the 32 bits carry</h2>
+        <p>A normal float (FP32) is scientific notation in binary. Its bits have three jobs.</p>
+        <div class="table-scroll wide" role="region" aria-label="What each part of an FP32 number does" tabindex="0">
+          <table><thead>
+            <tr><th scope="col">Part</th><th scope="col">Bits in FP32</th><th scope="col">Job</th><th scope="col">If you flip one</th></tr></thead><tbody>
+            <tr><td>Sign</td><td>1</td><td>Positive or negative</td><td>1.3 becomes negative 1.3</td></tr>
+            <tr><td>Exponent</td><td>8</td><td>How big the number is</td><td>Flip the lowest one and 1.3 becomes 0.65</td></tr>
+            <tr><td>Fraction</td><td>23</td><td>The exact digits</td><td>Flip the last one and 1.3 moves by 0.00000012</td></tr></tbody></table>
+        </div>
+        <p>The exponent picks the neighbourhood and the fraction picks the house. (Papers often call the fraction the mantissa.)</p>
+        <h2 id="why-the-last-16-bits-carry-so-little">Why the last 16 bits carry so little</h2>
+        <p>Every fraction bit is worth half the one before it. For a number between 1 and 2, the first adds 0.5, the second 0.25, the third 0.125, and the last adds about 0.00000012.</p>
+        <p>The last 16 bits of an FP32 number are all fraction bits, and they are the 16 smallest ones. Add up every one of them and you get less than 0.0078. The 7 fraction bits in front of them add up to 0.992.</p>
+        <p>That is why you can delete half the bits without deleting half the number. At worst, chopping them moves the value by just under 0.8%. Rounding properly cuts that to about 0.4%.</p>
+        <figure class="wide">
+          <a href="assets/fp16-bit-worth.webp"><img src="assets/fp16-bit-worth.webp" width="1610" height="865" loading="lazy" alt="Bar chart of what each of the 23 fraction bits is worth, halving from 0.5 down to 0.00000012" /></a>
+        </figure>
+        <h2 id="fp16-and-bf16-cut-in-different-places">FP16 and BF16 cut in different places</h2>
+        <p>BF16 is the simple one. Keep the first 16 bits, drop the last 16. The sign and exponent survive untouched, so it reaches as far as FP32 but with blurrier digits.</p>
+        <p>FP16 drops only 13 fraction bits, then takes the other 3 from the exponent. It is not a straight chop, because the smaller exponent has to be written again in 5 bits. You get finer digits and a much smaller range.</p>
+        <figure class="wide">
+          <a href="assets/fp16-bit-layout.webp"><img src="assets/fp16-bit-layout.webp" width="1541" height="676" loading="lazy" alt="The number 1.3 written bit by bit in FP32, BF16 and FP16, showing which bits each format drops" /></a>
+        </figure>
+        <div class="table-scroll wide compact" role="region" aria-label="FP32, BF16 and FP16 compared" tabindex="0">
+          <table><thead>
+            <tr><td></td><th scope="col">FP32</th><th scope="col">BF16</th><th scope="col">FP16</th></tr></thead><tbody>
+            <tr><td>Sign, exponent, fraction bits</td><td>1, 8, 23</td><td>1, 8, 7</td><td>1, 5, 10</td></tr>
+            <tr><td>Next number after 1</td><td>1.00000012</td><td>1.0078</td><td>1.00098</td></tr>
+            <tr><td>Largest number</td><td>3.4 × 10³⁸</td><td>3.4 × 10³⁸</td><td>65,504</td></tr>
+            <tr><td>Store 1.3</td><td>1.3</td><td>1.296875</td><td>1.2998</td></tr>
+            <tr><td>Store 1.001</td><td>1.001</td><td>1.0</td><td>1.00098</td></tr>
+            <tr><td>Store 70,000</td><td>70,000</td><td>70,144</td><td>infinity</td></tr>
+            <tr><td>Store 0.00000001</td><td>0.00000001</td><td>0.00000001001</td><td>0</td></tr></tbody></table>
+        </div>
+        <p>The bottom rows are the whole tradeoff. BF16 gets 1.001 wrong but survives 70,000. FP16 nails 1.001 and then falls over on anything too big or too small.</p>
+        <figure class="wide">
+          <a href="assets/fp16-range.webp"><img src="assets/fp16-range.webp" width="1436" height="639" loading="lazy" alt="Range of positive numbers each format can hold: FP32 and BF16 are nearly identical, FP16 is far narrower" /></a>
+        </figure>
+        <p>Google built BF16 on a bet about which of those matters more. In <a href="https://cloud.google.com/blog/products/ai-machine-learning/bfloat16-the-secret-to-high-performance-on-cloud-tpus">its own words</a>:</p>
+        <blockquote><p>“neural networks are far more sensitive to the size of the exponent than that of the mantissa”</p></blockquote>
+        <h2 id="running-a-trained-model-is-the-easy-part">Running a trained model is the easy part</h2>
+        <p>To use a finished model, you mostly just round the weights. Google’s <a href="https://github.com/tensorflow/tensorflow/blob/v2.16.1/tensorflow/lite/g3doc/performance/post_training_quantization.md">TensorFlow Lite guide</a> says converting to FP16 “causes minimal loss in accuracy”.</p>
+        <p>In a small test on a network that reads handwritten digits, FP32 scored 95.2%, FP16 95.2% and BF16 95.3%. That last gap is noise. One warning: a model with values above 65,504 will still overflow in FP16.</p>
+        <h2 id="training-is-where-it-gets-hard">Training is where it gets hard</h2>
+        <p>Training makes thousands of tiny changes to each weight. Tiny is exactly what 16 bits are bad at, and it goes wrong in two ways.</p>
+        <h3 id="problem-1-the-update-rounds-away">Problem 1: the update rounds away</h3>
+        <p>Say a weight is 1.0 and training wants to add 0.0003. The next number FP16 can store is 1.00098, so the result rounds straight back to 1.0. The model did the work and learned nothing. BF16 has it worse, because its next number is 1.0078.</p>
+        <p>The next test trained the digit network from scratch with every number held in 16 bits, weights included. FP16 lost 56% of its weight updates this way and BF16 lost 90%. FP16 still reached 94.8% accuracy. BF16 only got to 87.2%.</p>
+        <p><strong>The fix is a master copy.</strong> Keep one FP32 copy of the weights and add the updates there. Make a fresh 16 bit copy for the heavy maths at each step. With that change, FP16 reached 95.2% and BF16 95.3%, level with FP32.</p>
+        <figure class="wide">
+          <a href="assets/fp16-training.webp"><img src="assets/fp16-training.webp" width="1683" height="755" loading="lazy" alt="Test accuracy over 60 epochs, and the share of weight updates that vanished in each setup" /></a>
+        </figure>
+        <p>This is why it is called mixed precision. The 2017 paper that made it popular, <a href="https://arxiv.org/abs/1710.03740">Mixed Precision Training</a>, recommends exactly this:</p>
+        <blockquote><p>“maintaining a single-precision copy of weights that accumulates the gradients after each optimizer step”</p></blockquote>
+        <p>The catch is that the master copy takes memory, so training does not shrink as neatly as running a model does.</p>
+        <h3 id="problem-2-the-gradient-turns-into-zero">Problem 2: the gradient turns into zero</h3>
+        <p>Gradients tell each weight which way to move, and they can be extremely small. FP16 has nothing between 0 and about 0.00000006, so smaller ones can vanish. <a href="https://github.com/pytorch/pytorch/blob/v2.9.0/docs/source/amp.md">PyTorch’s docs</a> put it like this:</p>
+        <blockquote><p>“These values will flush to zero (“underflow”), so the update for the corresponding parameters will be lost.”</p></blockquote>
+        <p><strong>The fix is loss scaling.</strong> Multiply the loss by a big number, such as 1,024, before working out the gradients. Every gradient grows by the same amount and lands where FP16 can store it. Divide by 1,024 again before updating the weights.</p>
+        <p>The digit network was too small and well behaved to need this. Bigger ones can. In the 2017 paper, an object detector called SSD “failed to train in FP16 without loss-scaling”. With it, the detector scored 77.1%, against 76.9% in FP32.</p>
+        <p>BF16 mostly skips this problem, because it kept all 8 exponent bits. Google says it “comes close to being a drop-in replacement for FP32”.</p>
+        <h3 id="what-it-looks-like-in-pytorch">What it looks like in PyTorch</h3>
+<pre tabindex="0"><code class="language-python"># BF16: no scaler needed
+with torch.autocast(&quot;cuda&quot;, dtype=torch.bfloat16):
+    loss = loss_fn(model(x), y)
+loss.backward()
+optimizer.step()
+optimizer.zero_grad()
+
+# FP16: add a scaler
+scaler = torch.amp.GradScaler(&quot;cuda&quot;)   # once, before the loop
+
+with torch.autocast(&quot;cuda&quot;, dtype=torch.float16):
+    loss = loss_fn(model(x), y)
+scaler.scale(loss).backward()
+scaler.step(optimizer)                  # unscales, then updates
+scaler.update()
+optimizer.zero_grad()</code></pre>
+        <p>Leave the model itself in FP32 and those weights are your master copy. Autocast makes the 16 bit versions for you.</p>
+        <h2 id="so-which-one-should-you-use">So which one should you use?</h2>
+        <div class="table-scroll wide" role="region" aria-label="Which format to pick" tabindex="0">
+          <table><thead>
+            <tr><th scope="col">You are</th><th scope="col">Pick</th><th scope="col">Why</th></tr></thead><tbody>
+            <tr><td>Training on hardware that supports BF16</td><td>BF16 with FP32 master weights</td><td>Same range as FP32, so there is less to babysit</td></tr>
+            <tr><td>Training on an older GPU without BF16</td><td>FP16 with master weights and loss scaling</td><td>It works, with one more moving part</td></tr>
+            <tr><td>Running a finished model</td><td>The format it was trained in</td><td>A model trained in BF16 may hold values too big for FP16</td></tr>
+            <tr><td>Fine tuning a language model with reinforcement learning</td><td>Test both</td><td>Newer research favours FP16 here</td></tr></tbody></table>
+        </div>
+        <p>That last row is a proper plot twist. A <a href="https://arxiv.org/abs/2510.26788">2025 paper from Sea AI Lab and the National University of Singapore</a> found that BF16’s blurry digits make a model behave slightly differently in training than when it generates text. The authors say that “simply reverting to FP16 effectively eliminates this mismatch”. They also say they “are not claiming FP16 is a universally optimal choice”.</p>
+        <p>So neither format wins outright. BF16 protects you from numbers that are too big or too small. FP16 protects you from numbers that are too close together.</p>
+        <h2 id="is-this-even-quantisation">Is this even quantisation?</h2>
+        <p>Loosely, yes. You are squeezing numbers into fewer possible values. Many people save the word for going down to whole numbers, such as INT8, which has only 256 values and needs a scale to map them back. FP16 and BF16 are still floats, so each number carries its own scale in its exponent.</p>
+        <h2 id="how-this-was-tested">How this was tested</h2>
+        <p>The network has two hidden layers of 64 units and trains on scikit-learn’s 1,797 handwritten digits, with 397 held back for testing. Each result is the average of 5 runs of 60 epochs at a learning rate of 0.01. BF16 was simulated by rounding FP32 numbers, on a CPU. It is a toy, so trust the pattern more than the exact percentages.</p>
+        <h2 id="sources">Sources</h2>
+        <ol class="refs">
+          <li>Micikevicius et al., <a href="https://arxiv.org/abs/1710.03740">Mixed Precision Training</a>, ICLR 2018</li>
+          <li>Wang and Kanwar, <a href="https://cloud.google.com/blog/products/ai-machine-learning/bfloat16-the-secret-to-high-performance-on-cloud-tpus">BFloat16: The secret to high performance on Cloud TPUs</a>, Google Cloud, 2019</li>
+          <li>PyTorch 2.9, <a href="https://github.com/pytorch/pytorch/blob/v2.9.0/docs/source/amp.md">Automatic Mixed Precision</a></li>
+          <li>TensorFlow 2.16, <a href="https://github.com/tensorflow/tensorflow/blob/v2.16.1/tensorflow/lite/g3doc/performance/post_training_quantization.md">Post training quantization</a></li>
+          <li>Qi et al., <a href="https://arxiv.org/abs/2510.26788">Defeating the Training-Inference Mismatch via FP16</a>, 2025</li>
+          <li>Hugging Face, <a href="https://huggingface.co/docs/transformers/quantization/concept_guide">Quantization concepts</a></li>
+        </ol>
+      </div>
+    </article>
+    <aside class="post-end">
+      <div class="container">
+        <a class="next-post" href="crispr-cas9.html"><span>Read next</span><strong>CRISPR-Cas9: from bacterial immunity to approved medicine</strong></a>
+        <a class="link-chevron" href="../blog.html">All posts <span>›</span></a>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="footer blog-footer">
+    <div class="container footer-inner">
+      <p>© 2026 Ethan Soh. Built with focus and spite.</p>
+      <div class="footer-links">
+        <a href="../photography.html">Photos</a>
+        <a href="https://github.com/quantamShade0337" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/ethan-soh-9548863a9/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
