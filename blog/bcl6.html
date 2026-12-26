@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>BCL6: the gene that tells your cells to ignore broken DNA — Ethan Soh</title>
+  <meta name="description" content="How a switch your immune system needs can cause lymphoma, and the drugs built to destroy it." />
+  <meta property="og:title" content="BCL6: the gene that tells your cells to ignore broken DNA — Ethan Soh" />
+  <meta property="og:description" content="How a switch your immune system needs can cause lymphoma, and the drugs built to destroy it." />
+  <meta property="og:image" content="https://ethansoh.com/ethan-photo.png" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,12 92,86 8,86' fill='%231d1d1f'/></svg>" />
+  <link rel="stylesheet" href="../style.css?v=20" />
+  <link rel="stylesheet" href="../blog.css?v=4" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-nav">
+    <nav class="container" aria-label="Main">
+      <a class="site-name" href="../index.html">Ethan Soh</a>
+      <ul>
+        <li><a href="../index.html#work">Work</a></li>
+        <li class="nav-extra"><a href="../index.html#open-source">Code</a></li>
+        <li class="nav-extra"><a href="../index.html#certs">Certs</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../blog.html" aria-current="true">Blog</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="post">
+    <article class="container">
+      <header class="post-head">
+        <p class="post-meta">Biology and machine learning · <time datetime="2026-12-26">26 December 2026</time></p>
+        <h1>BCL6: the gene that tells your cells to ignore broken DNA</h1>
+      </header>
+      <div class="cover wide" style="view-transition-name: cover-bcl6"><picture><source media="(max-width: 720px)" srcset="assets/bcl6-cover-small.svg" /><img src="assets/bcl6-cover.svg" width="1080" height="500" alt="Rows of grey switches turned off, with a single yellow one stuck on." /></picture></div>
+      <div class="prose paper">
+        <p>Most of your cells panic when their DNA breaks. They stop dividing, try to fix it, and if they can’t, they kill themselves. That’s one of the main things standing between you and cancer.</p>
+        <p>Some of your immune cells turn those alarms down on purpose. They need to mutate their own DNA to build better antibodies, so for a short while they run with the safety off. The gene that lets them do it is called BCL6.</p>
+        <p>When it switches off on time, you get a good immune system. When it gets stuck on, you can get lymphoma, a cancer of the immune system. After more than 30 years of knowing that, drugs that destroy the BCL6 protein are finally shrinking tumours in people.</p>
+        <p>I also helped build a machine learning model that tries to spot BCL6 in cells. That part is further down, including where it struggled.</p>
+        <h2 id="first-what-lymphoma-actually-is">First, what lymphoma actually is</h2>
+        <p>Lymphoma is cancer of lymphocytes, the white blood cells that remember germs and fight them. The two big families are B cells, which make antibodies, and T cells, which help run the response and kill infected cells. Either can turn cancerous, but most lymphomas start in B cells.</p>
+        <p>BCL6 matters most in two of them:</p>
+        <ul>
+          <li><strong>Diffuse large B cell lymphoma (DLBCL)</strong> grows fast. A <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7285963/">2020 review</a> puts it at about 40% of lymphomas worldwide.</li>
+          <li><strong>Follicular lymphoma</strong> usually grows slowly. It often responds to treatment, then comes back.</li>
+        </ul>
+        <p>Both start in the same place, and it’s the place where BCL6 does its normal job. So to understand the cancer, you have to look at the healthy version first.</p>
+        <h2 id="your-body-runs-a-mutation-factory">Your body runs a mutation factory</h2>
+        <p>When you catch something, some of your B cells move into tiny training camps inside your lymph nodes called germinal centres. There they copy themselves fast and scramble the genes for their antibodies. Most of the changes are useless. A few make an antibody that grips the germ better, and those cells get picked to survive.</p>
+        <figure class="wide">
+          <a href="assets/bcl6-germinal-centres.webp"><img src="assets/bcl6-germinal-centres.webp" width="846" height="558" loading="lazy" alt="Lymph node under a microscope, stained blue, with four round brown patches" /></a>
+          <figcaption>A healthy lymph node stained so BCL6 shows up brown. The round patches are germinal centres. Almost nothing else has any. Image: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5770691/">Sic and colleagues, 2017</a>, <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>, cropped and enlarged.</figcaption>
+        </figure>
+        <p>The trouble is that this looks a lot like cancer. A <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4041810/">2014 review</a> says it straight:</p>
+        <blockquote>
+          <p>“GC B cells uniquely manifest under physiological conditions some of the characteristic hallmarks of tumor cells”</p>
+          <p class="source">Hatzi and Melnick, Trends in Molecular Medicine, 2014. GC means germinal centre.</p>
+        </blockquote>
+        <p>A normal cell with that much DNA damage would shut itself down. BCL6 stops that from happening. It’s a repressor, a protein that sits on other genes and keeps them quiet. The genes it silences include:</p>
+        <ul>
+          <li><strong>ATR</strong>, which senses broken DNA.</li>
+          <li><strong>CHEK1</strong>, which pauses the cell so it can be repaired.</li>
+          <li><strong>TP53</strong>, which makes p53, the famous protein that can order a damaged cell to die.</li>
+        </ul>
+        <p>Think of a kitchen where someone has taken the battery out of the smoke alarm because they’re about to sear a steak. It’s reasonable, as long as they put it back. A <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2748732/">2008 review</a> describes the fast dividing B cells, called centroblasts, after ATR gets silenced:</p>
+        <blockquote>
+          <p>“Through the actions of BCL6, centroblasts fail to trigger these responses.”</p>
+          <p class="source">Ci, Polo and Melnick, Current Opinion in Hematology, 2008</p>
+        </blockquote>
+        <p>BCL6 also stops the cell from growing up. A B cell can’t become a plasma cell, the kind that pumps out antibodies, until BCL6 goes down. So BCL6 does two jobs at once: it keeps the alarms quiet and keeps the cell in training.</p>
+        <h3 id="two-rooms-many-rounds">Two rooms, many rounds</h3>
+        <p>A germinal centre has two halves. In the <strong>dark zone</strong>, B cells divide and mutate. An enzyme called AID does the damage on purpose, making small changes in the antibody genes. In the <strong>light zone</strong>, they stop and get tested. Cells whose antibodies grip well get help from T cells. The rest die.</p>
+        <p>It isn’t one trip either:</p>
+        <blockquote>
+          <p>“GC B cells experience multiple rounds of re-entry into the dark zone before they finally differentiate into either plasma cells or memory B cells”</p>
+          <p class="source"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9936310/">Betzler and colleagues, Frontiers in Immunology, 2023</a></p>
+        </blockquote>
+        <p>It’s basically evolution on fast forward. You get mutation, then selection, then another round, all inside a lymph node while you’re lying in bed with a fever.</p>
+        <h3 id="how-one-protein-silences-so-many-genes">How one protein silences so many genes</h3>
+        <p>BCL6 has two ends that matter. One end grips DNA at specific spots. The other, called the BTB domain, is where two copies of BCL6 pair up and form a groove.</p>
+        <p>That groove holds helper proteins called corepressors. The main ones are SMRT, NCOR and BCOR. Some of them bring in enzymes that strip chemical tags off the packaging around DNA. Without those tags the DNA is harder to read, and the gene goes quiet.</p>
+        <p>So BCL6 doesn’t destroy anything. It’s more like the person who picks which doors to lock, then calls the people with the keys. Remember the groove, because it’s where most of the drugs aim.</p>
+        <h3 id="how-its-meant-to-switch-off">How it’s meant to switch off</h3>
+        <p>A healthy cell has several ways to turn BCL6 down:</p>
+        <ul>
+          <li><strong>A quick check.</strong> When a T cell briefly touches a B cell through a receptor called CD40, some of BCL6’s helpers fall off. The alarms come back for a moment, and badly damaged cells can die.</li>
+          <li><strong>A full stop.</strong> If the CD40 signal keeps going, the cell makes a protein called IRF4, which shuts down the BCL6 gene. Now the cell can leave and grow up.</li>
+          <li><strong>A shredder.</strong> Another protein, FBXO11, helps mark BCL6 for destruction.</li>
+          <li><strong>A self limit.</strong> BCL6 can sit on its own gene and turn itself down.</li>
+        </ul>
+        <p>That’s a lot of brakes for one gene, which tells you how dangerous it is to leave running. It also gives cancer a lot of things to break.</p>
+        <h2 id="what-happens-when-the-switch-jams">What happens when the switch jams</h2>
+        <p>In 1993, researchers looked at a fast growing lymphoma now called diffuse large B cell lymphoma, or DLBCL. Part of chromosome 3 kept breaking and joining onto other chromosomes. At the break they found a new gene, and they named it BCL6. It was damaged:</p>
+        <blockquote>
+          <p>“In 33 percent (13 of 39) of DLCL samples, but not in other types of lymphoid malignancies”</p>
+          <p class="source"><a href="https://pubmed.ncbi.nlm.nih.gov/8235596/">Ye and colleagues, Science, 1993</a>. DLCL is the older name for the same disease.</p>
+        </blockquote>
+        <p>The swap usually leaves the BCL6 protein itself alone. What changes is the control switch in front of it. BCL6 ends up next to a switch from another gene, one that doesn’t turn off when it should. Smaller mutations can do something similar by breaking the part BCL6 uses to turn itself down.</p>
+        <p>Now the cell is stuck in the training camp. It keeps dividing, its alarms stay quiet, and it can’t grow up and leave. Every round is another chance to pick up a mutation, and one of those can jam BCL6 even harder. The 2008 review calls this a “vicious circle”.</p>
+        <figure class="wide">
+          <a href="assets/bcl6-switch.webp"><img src="assets/bcl6-switch.webp" width="2100" height="1140" loading="lazy" alt="Two rows of four steps comparing a normal B cell, where BCL6 turns off, with one where BCL6 stays on" /></a>
+          <figcaption>The same journey with a working switch and a jammed one. Simplified diagram made for this post.</figcaption>
+        </figure>
+        <p>The nasty part is that the mutation machinery is normal. The cell was always supposed to damage its own DNA. It just wasn’t supposed to do it forever.</p>
+        <h3 id="theres-more-than-one-way-to-jam-it">There’s more than one way to jam it</h3>
+        <p>The chromosome swap is the famous one, but tumours have found other routes to the same place. The <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4041810/">2014 review</a> covers all of these:</p>
+        <div class="table-scroll wide" role="region" aria-label="Ways BCL6 gets stuck on" tabindex="0">
+          <table><thead>
+            <tr><th scope="col">What breaks</th><th scope="col">What it normally does</th><th scope="col">What happens next</th></tr></thead><tbody>
+            <tr><td>BCL6’s control switch, by a swap</td><td>Turns BCL6 off on time</td><td>BCL6 follows another gene’s orders</td></tr>
+            <tr><td>BCL6’s control switch, by small mutations</td><td>Lets IRF4 and BCL6 itself press the brake</td><td>The brake has nothing to press</td></tr>
+            <tr><td>FBXO11, in about 9% of DLBCL</td><td>Marks BCL6 for shredding</td><td>BCL6 piles up</td></tr>
+            <tr><td>CREBBP or EP300</td><td>Adds a chemical tag that weakens BCL6</td><td>BCL6 may stay stronger than it should</td></tr></tbody></table>
+        </div>
+        <p>The last row is the least certain. The review says those mutations “might thus result in deregulated activity of BCL6”, which is a careful way of saying it fits but isn’t nailed down.</p>
+        <h3 id="it-needs-accomplices">It needs accomplices</h3>
+        <p>BCL6 usually isn’t enough by itself. In a healthy germinal centre it also holds down BCL2, a gene that stops cells from dying, and MYC, a gene that pushes them to grow. That’s a built in safety: a cell with its alarms off shouldn’t also be hard to kill and growing flat out.</p>
+        <p>In many lymphomas those genes get their own swaps or mutations and escape BCL6’s grip. Then the cell has everything at once. It ignores damage, refuses to die and won’t stop growing.</p>
+        <h3 id="two-kinds-of-dlbcl">Two kinds of DLBCL</h3>
+        <p>DLBCL looks like one disease under a microscope, but the genes that are switched on split it into two main types. The <strong>GCB</strong> type looks like a cell from the germinal centre. The <strong>ABC</strong> type looks like a cell that was on its way out.</p>
+        <p>You’d expect the BCL6 swaps to show up mostly in GCB, since that’s where BCL6 belongs. It’s the opposite. They’re more common in ABC. The 2008 review reads that as a sign that BCL6 probably helps start the ABC type too, even though it isn’t the gene people usually link with it. It matters for patients too, because ABC tends to do worse on standard treatment.</p>
+        <h3 id="is-bcl6-the-cause-or-just-there">Is BCL6 the cause, or just there?</h3>
+        <p>That’s a fair question, because lots of genes look weird in cancer. In 2005 a Columbia University team tested it by giving mice a BCL6 gene that couldn’t switch off properly. The <a href="https://www.cuimc.columbia.edu/news/first-mouse-model-develops-human-lymphoma">university’s summary</a> says the mice “spontaneously developed this lymphoma”. The reverse works in the lab too: take BCL6 away from human DLBCL cells and many stop growing or die.</p>
+        <p>The neatest evidence goes one step further. Researchers took mice with BCL6 stuck on and removed AID, the enzyme that does the mutating. According to the <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2748732/">2008 review</a>, those mice didn’t get germinal centre lymphomas. So BCL6 being stuck on isn’t the whole crime. It needs the mutations to keep coming. BCL6 holds the door open, and AID walks through it.</p>
+        <p>It isn’t the whole story, though. Plenty of DLBCL has no BCL6 swap, and tumours usually carry other mutations as well. BCL6 is better understood as the thing that makes the other damage survivable.</p>
+        <figure class="wide">
+          <a href="assets/bcl6-lymphoma.webp"><img src="assets/bcl6-lymphoma.webp" width="1080" height="680" loading="lazy" alt="Lymphoma tissue under a microscope with many brown stained cells spread throughout" /></a>
+          <figcaption>DLBCL with the same kind of BCL6 stain, much closer up. The brown cells are spread everywhere instead of sitting in neat circles. Image: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5312302/">Franco and colleagues, 2016</a>, <a href="https://creativecommons.org/licenses/by/2.5">CC BY 2.5</a>, cropped and enlarged.</figcaption>
+        </figure>
+        <p>It also shows up outside lymphoma. In one type of leukaemia, cells hit with targeted drugs <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3597744/">turn BCL6 up to survive</a>. A <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8168288/">2021 review</a> also lists triple negative breast cancer and some lung cancers as possible targets, but the evidence there is much earlier.</p>
+        <p>The leukaemia result is a clever one. The drugs block the signal that drives the cancer, which should kill it. Instead, some cells raise BCL6, which shuts down p53, and they ride it out. That’s one way leukaemia can come back after treatment that seemed to work. When the researchers added a BCL6 blocker, mice carrying cells from patients lived longer.</p>
+        <p>There are hints in childhood cancers as well. A <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9716245/">2022 review</a> found BCL6 turned up across children’s brain tumours, but says its role there is still largely unknown. High BCL6 in a tumour doesn’t prove the tumour needs it.</p>
+        <h2 id="from-blocking-it-to-deleting-it">From blocking it to deleting it</h2>
+        <h3 id="what-patients-get-today">What patients get today</h3>
+        <p>The standard first treatment for DLBCL is a mix called R-CHOP. It’s three chemotherapy drugs, a steroid, and rituximab, an antibody that sticks to B cells and flags them for attack. It works better than you might expect for such an aggressive cancer. The <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7285963/">2020 review</a> says R-CHOP:</p>
+        <blockquote>
+          <p>“cures ~60% of DLBCL including in advanced stage”</p>
+          <p class="source">Molecular Classification and Treatment of Diffuse Large B-cell Lymphoma, 2020</p>
+        </blockquote>
+        <p>The other 40% or so either don’t respond or relapse, and it gets much harder from there. None of the drugs in R-CHOP go after BCL6 directly. That’s the gap everyone is trying to fill.</p>
+        <h3 id="thirty-years-of-trying">Thirty years of trying</h3>
+        <figure class="wide">
+          <a href="assets/bcl6-drug-timeline.webp"><img src="assets/bcl6-drug-timeline.webp" width="2100" height="915" loading="lazy" alt="Timeline from 1993, when BCL6 was found, through lab blockers in 2004 and 2010 and BI-3802 in 2020, to patient results in 2025 and 2026" /></a>
+          <figcaption>The main steps from gene to drug. Timeline made for this post.</figcaption>
+        </figure>
+        <p>If BCL6 is the problem, block BCL6. That took decades, because it isn’t an easy shape to drug. Many cancer drugs jam a deep pocket in an enzyme. BCL6 works by holding hands with partner proteins across a shallow groove, so there’s much less to grab.</p>
+        <p>The first real shot came in 2004. Researchers made a small piece of protein that sat in BCL6’s groove and kept the helpers out. In lab dishes, lymphoma cells that depended on BCL6 stopped growing and died, and cells that didn’t depend on it were fine. A tougher version followed. A <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8168288/">2021 review</a> explains why these never became pills: they were hard to make and got absorbed badly when swallowed.</p>
+        <p>In 2010 came the first small molecule that did the same job in mice. It proved the idea, but it didn’t hold on tightly enough.</p>
+        <p>Those early drugs taught one big lesson, which is that timing matters. A blocker that wore off in under six hours couldn’t kill lymphoma cells in a single dose. One that stayed in the cell for up to 24 hours could. BCL6 has to stay down long enough for the alarms to come back and do their job.</p>
+        <p>The newer idea is to stop blocking the protein and get the cell to destroy it. Cells already have a recycling system that shreds proteins carrying the right tag. A degrader is a drug that gets BCL6 tagged.</p>
+        <p>The difference is bigger than it sounds. A blocker only works while it’s sitting in the groove, so you need enough of it to keep nearly every BCL6 covered all day. A degrader can tag one BCL6, let go and move on to the next. The cell then has to build new BCL6 from scratch.</p>
+        <p>One early version did it in a very strange way. In 2020, researchers worked out that a molecule called BI-3802 makes BCL6 proteins clip together into long chains, and the cell notices the chains and shreds them:</p>
+        <blockquote>
+          <p>“a small molecule induces highly specific, reversible polymerization, sequestration into cellular foci, and subsequent degradation of a target protein”</p>
+          <p class="source"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7816212/">Słabicki and colleagues, Nature, 2020</a></p>
+        </blockquote>
+        <p>In normal words: the drug makes BCL6 clump, and the clumps get binned. The drugs now in trials are more direct. They hold BCL6 with one end and the cell’s tagging machinery with the other.</p>
+        <h3 id="do-they-work-in-people">Do they work in people?</h3>
+        <p>Early signs say yes, with a big asterisk.</p>
+        <p><strong>BMS-986458</strong>, from Bristol Myers Squibb, is a pill being tested in people whose lymphoma came back or never responded. The <a href="https://medcommsvdp.web.bms.com/f5f8ca35-de1c-4635-8ba4-c127a1709f00/538352fb-f29c-485e-b2af-1bfe6673fdea/538352fb-f29c-485e-b2af-1bfe6673fdea_source__v.pdf">first results</a> were wild. Tumours shrank enough to count as a response in 17 of 21 people, or 81%. <a href="https://www.sciencedirect.com/science/article/pii/S0006497125030551">Three months later</a> it was 24 of 33, or 73%. By <a href="https://news.bms.com/news/corporate-financial/2025/Bristol-Myers-Squibb-Advances-Lymphoma-Research-with-New-Targeted-Protein-Degradation-and-Cell-Therapy-Data-at-ASH-2025/default.aspx">December 2025</a> it was 65%.</p>
+        <p>Split it by disease and you can see where the drop came from. DLBCL fell from 80% to 54%. Follicular lymphoma, a slower growing type, held at about 80%, and a <a href="https://www.intelligencia.ai/ash-2026-hematology-programs-to-watch/">December 2026 update</a> in 25 people still had it there.</p>
+        <figure class="wide">
+          <a href="assets/bcl6-response-rates.webp"><img src="assets/bcl6-response-rates.webp" width="2100" height="1230" loading="lazy" alt="Line chart of response rates across four reports. Follicular lymphoma stays near 80 percent while DLBCL falls from 80 to 54 percent" /></a>
+          <figcaption>Chart made for this post from the four reports linked above.</figcaption>
+        </figure>
+        <p>This is why you don’t get too excited about 21 patients. A few people can swing the whole number. Shrinking isn’t the same as vanishing either: in the December 2025 results, the cancer became undetectable in 40% of people with follicular lymphoma but only 7% with DLBCL.</p>
+        <p><strong>Zaloblideg</strong>, also called ARV-393, comes from Arvinas. Its first patient results came out on 14 December 2026, less than two weeks ago. The surprise is that the headline wasn’t about B cells. It was about a rare lymphoma of T follicular helper cells, the cells that coach B cells inside the germinal centre. They run on BCL6 too. In 15 patients, the <a href="https://www.biopharmawatch.com/news/ARVN/arvinas-phase-1-trial-arv-393-non-hodgkin-lymphoma">company reported</a>:</p>
+        <blockquote>
+          <p>“the ORR was 53%”</p>
+          <p class="source">Arvinas, December 2026. ORR is the share of patients whose cancer shrank enough to count.</p>
+        </blockquote>
+        <p>The cancer became undetectable in 33% of them. Again, that’s 15 people, and it’s the company’s own announcement.</p>
+        <h3 id="how-to-read-results-like-these">How to read results like these</h3>
+        <p>Both of these are phase 1 trials. Their main job is to find a safe dose, not to prove the drug beats anything. A few things to keep in mind:</p>
+        <ul>
+          <li><strong>There’s no comparison group.</strong> You can’t tell how the same people would have done on something else.</li>
+          <li><strong>These patients are very sick.</strong> In the July 2025 data, half of them had already been through four or more treatments. Getting any response there is impressive, but it doesn’t tell you how the drug would do as a first treatment.</li>
+          <li><strong>It’s early.</strong> That report had followed people for a median of just 3.2 months. A tumour that shrinks can grow back.</li>
+          <li><strong>Doses differ.</strong> Early patients in a phase 1 trial often get small doses, so an average can hide what the best dose does.</li>
+        </ul>
+        <p>So the fair summary is that hitting BCL6 clearly does something in people. How long it lasts is the question that matters, and nobody can answer it yet.</p>
+        <h2 id="the-catch">The catch</h2>
+        <p>You need BCL6. Without it you can’t run germinal centres, so you can’t make your best antibodies. It also calms down inflammation in other immune cells. Mice born with no BCL6 at all get very sick. But a <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3604075/">2013 study</a> found something hopeful when it broke only the groove BCL6 uses to hold its partners, called the BTB domain:</p>
+        <blockquote>
+          <p>“Bcl6 null mice displayed a lethal inflammatory phenotype, whereas BTB mutant mice experienced normal healthy lives with no inflammation.”</p>
+          <p class="source">Huang and colleagues, Nature Immunology, 2013</p>
+        </blockquote>
+        <p>So jamming the groove looks safer than losing the whole protein. That makes degraders a real gamble, since losing the whole protein is exactly what they’re for. Adults taking a pill aren’t mice born without the gene, and that deadly inflammation hasn’t been the story so far. In the July 2025 data, nobody stopped BMS-986458 because of side effects blamed on the drug, and joint pain was the most common one. But the 2026 follicular lymphoma update reported severe side effects linked to the drug in 37% of patients, mostly in muscles and joints. That number needs watching.</p>
+        <p>There’s also the immune system itself. If BCL6 is what lets you make great antibodies, blocking it should make you worse at that. In mice it does. A 2021 study of a blocker called GSK137 has the result right in its title:</p>
+        <blockquote>
+          <p>“GSK137, a potent small-molecule BCL6 inhibitor with in vivo activity, suppresses antibody responses in mice”</p>
+          <p class="source"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8350397/">Journal of Biological Chemistry, 2021</a></p>
+        </blockquote>
+        <p>For someone with lymphoma, that could mean weaker responses to new infections or vaccines while they’re on the drug. For someone whose immune system attacks their own body, it could be the whole point. The same paper talks about autoimmune diseases like lupus as a possible use. One drug’s side effect might be another patient’s treatment.</p>
+        <p>The need is real. In the US, <a href="https://www.seer.cancer.gov/statfacts/html/dlbcl.html">about 65% of people</a> with DLBCL are alive five years after diagnosis, compared with similar people who don’t have it. That’s good for an aggressive cancer, and it still leaves a lot of people out.</p>
+        <h2 id="we-tried-teaching-a-computer-to-see-it">We tried teaching a computer to see it</h2>
+        <p>For a Google AI Accelerator capstone, I was in a team of nine that built a model to do two things: find every cell in a biopsy image, then decide whether each one is BCL6 positive or negative.</p>
+        <p>If you stain tissue for BCL6, the answer is right there in brown, like in the photos above. Our images didn’t have that. They were grey pictures of cell nuclei, the part of the cell that holds the DNA. So the real question was whether a cell with BCL6 switched on looks different even when nobody has stained for it.</p>
+        <h3 id="why-bother">Why bother?</h3>
+        <p>Reading these images by hand is slow. One sample can hold over 10,000 cells, and someone has to look at them. A model that finds and counts cells would save time and do it the same way every time.</p>
+        <p>The BCL6 half was more of a long shot. Every extra stain costs time and uses up a slice of the biopsy. If a plain picture of the nuclei already carried a hint of BCL6, a computer might pull it out for free. We didn’t know if the hint existed. That was the experiment.</p>
+        <h3 id="step-one-find-the-cells">Step one: find the cells</h3>
+        <p>Each image was about 4,500 by 4,800 pixels, with 8,800 to 12,000 cells crammed in. We started with StarDist, a model already trained to find nuclei. It shoots 32 rays out from the middle of a cell and measures how far each one goes before it hits the edge. Join the ends and you have an outline.</p>
+        <p>Under the hood it’s a U-Net, a network that squeezes the image down to understand what’s in it, then builds it back up to say exactly where. For each spot it answers two questions: how likely is this to be the inside of a cell, and how far is the edge in each of the 32 directions?</p>
+        <p>That gives you far too many outlines, because every pixel in a cell suggests its own. So there’s a cleanup step. When two outlines overlap too much, the one with lower confidence gets deleted. Our images were too big to do in one go, so we ran them in overlapping tiles and did the cleanup across the whole image. That way a cell sitting on a tile border doesn’t get cut in half.</p>
+        <p>Outlines beat boxes here because the cells are packed together. Draw a box around one squashed cell and you’ll catch pieces of three others.</p>
+        <p>Straight out of the box it found most of the real cells, but it also saw cells that weren’t there. Across four test images with 41,008 cells, it raised 19,615 false alarms.</p>
+        <p>The obvious fix is to train it more on our own images. The problem is what StarDist wants to learn from. <a href="https://github.com/stardist/stardist">Its own guide</a> asks for images where:</p>
+        <blockquote>
+          <p>“every pixel is labeled with a unique object id or 0 for background”</p>
+          <p class="source">StarDist documentation, GitHub</p>
+        </blockquote>
+        <p>We didn’t have that. We had a dot in the middle of each cell from a pathologist, plus the cell’s width. So we made our own outlines by checking StarDist’s guesses against the dots.</p>
+        <figure class="wide">
+          <a href="assets/bcl6-model-dots-to-outlines.webp"><img src="assets/bcl6-model-dots-to-outlines.webp" width="2100" height="936" loading="lazy" alt="Three rules: keep a guess with a dot, erase a guess with no dot, draw a circle for a dot with no guess" /></a>
+          <figcaption>The three rules we used to turn dots into training outlines. Diagram made for this post.</figcaption>
+        </figure>
+        <p>Then we trained only the parts that needed it. StarDist was already good at drawing shapes, so we froze that part. We trained the part that decides whether something is a cell at all, and later let the middle layers adjust gently too. That last step helped the most.</p>
+        <p>The order was deliberate. If you let a trained model change everything at once on a small, imperfect dataset, it can forget what it was good at. So the new confidence part was tiny, about 8,500 adjustable numbers, and it was set up to start out giving the same answers as the original StarDist. The middle layers had about 1.12 million, and we let them move with steps 15 times smaller. We also made mistakes count double during training, so the model paid more attention to them.</p>
+        <p>F1 is one score that punishes both missed cells and false alarms. Ours went from 72.8% to 82.5%, and false alarms dropped by 56%.</p>
+        <figure class="wide">
+          <a href="assets/bcl6-model-fine-tuning.webp"><img src="assets/bcl6-model-fine-tuning.webp" width="2100" height="1005" loading="lazy" alt="Two bar charts. F1 score rises from 72.8 to 82.5 percent while false alarms fall from 19.6 to 8.6 thousand" /></a>
+          <figcaption>Scores on the four test samples after each round of training. Chart made for this post from our capstone results.</figcaption>
+        </figure>
+        <p>Split F1 into its two halves and you can see what changed:</p>
+        <div class="table-scroll wide" role="region" aria-label="Precision and recall before and after training" tabindex="0">
+          <table><thead>
+            <tr><th scope="col">Measure</th><th scope="col">What it asks</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody>
+            <tr><td>Precision</td><td>Of the cells it found, how many were real?</td><td>63.9%</td><td>80.2%</td></tr>
+            <tr><td>Recall</td><td>Of the real cells, how many did it find?</td><td>84.5%</td><td>85.0%</td></tr></tbody></table>
+        </div>
+        <p>Recall barely moved. The model didn’t get better at finding cells. It got much better at not making them up, which is exactly what we trained it for.</p>
+        <p>The total count also got a lot closer, from about 13,300 cells off to about 2,400. That number flatters us a bit, though. A missed cell and a false alarm cancel out in a count, so you can get the total nearly right while still being wrong about individual cells. That’s why F1 is the better score.</p>
+        <h3 id="step-two-is-bcl6-on-or-off">Step two: is BCL6 on or off?</h3>
+        <p>This was the hard part. We put 25 positive cells next to 25 negative ones, and by eye it looked close to random.</p>
+        <p>We used ResNet-18, an image model that had already learned from over a million everyday photos, and trained it on 214,392 pictures of single cells. For each one it saw the cell, its outline and a bit of the tissue around it. Then we tested it on 34,835 cells from four samples it had never seen.</p>
+        <p>Those three things went in stacked like the red, green and blue of a normal photo. One layer was the picture with its surroundings, one was the cell cut out on its own, and one was just the shape. That trick lets you use a model built for colour photos on grey ones, and it tells the model which cell you’re asking about when several are in the frame.</p>
+        <h3 id="keeping-the-test-honest">Keeping the test honest</h3>
+        <p>It’s easy to fool yourself with this kind of data. Two cells from the same biopsy share the same stain, the same microscope settings and the same patient. If one is in training and the other is in the test, the model can score well by recognising the biopsy and learn nothing about BCL6.</p>
+        <p>So we split by whole samples: 23 for training, 4 for checking along the way, and 4 kept back until the end. The scores below come from those last 4. Splitting this way usually gives you a lower number, but it’s one you can believe.</p>
+        <h3 id="the-result">The result</h3>
+        <p>It scored 0.645. Here’s what that means: pick one positive cell and one negative cell at random, and the model gives the positive one the higher score about 64.5% of the time. A coin flip gets 50%.</p>
+        <p>It wasn’t the same everywhere. On the best of the four samples it reached 0.705, so on others it did worse than the average. A model that depends on which biopsy you hand it isn’t one you can trust yet.</p>
+        <p>The score also hides something. To turn it into yes or no, you have to pick a cutoff. At a cutoff of 0.5, the model got 76.6% of the negative cells right but only 39.4% of the positive ones. It said “negative” too often and missed most of the cells we were looking for.</p>
+        <figure class="wide">
+          <a href="assets/bcl6-model-hits-and-misses.webp"><img src="assets/bcl6-model-hits-and-misses.webp" width="2100" height="810" loading="lazy" alt="Two bars. The model got 76.6 percent of negative cells right but only 39.4 percent of positive cells" /></a>
+          <figcaption>Blue is what the model got right, grey is what it got wrong. Chart made for this post from our capstone results.</figcaption>
+        </figure>
+        <p>Put together, that’s about 60% correct. Sounds alright until you notice that calling every single cell negative would get you 55%. Moving the cutoff would catch more positives, but it would also raise more false alarms. That’s why we used the 0.645 score, which doesn’t depend on where you put the line.</p>
+        <p>So it’s learning something real, but it’s nowhere near good enough to help diagnose anyone. That’s a fair result for a question our own eyes couldn’t answer.</p>
+        <h3 id="the-neighbours-gave-it-away">The neighbours gave it away</h3>
+        <p>The most interesting bit came from taking things away. When we hid the tissue around each cell, the score fell from 0.645 to 0.599. The model was partly judging a cell by its neighbourhood.</p>
+        <figure class="wide">
+          <a href="assets/bcl6-model-neighbours.webp"><img src="assets/bcl6-model-neighbours.webp" width="2100" height="966" loading="lazy" alt="Scores for four versions of the input, from 0.645 with everything to 0.595 with only the outline shape" /></a>
+          <figcaption>What happens to the score when you hide part of the picture. Chart made for this post from our capstone results.</figcaption>
+        </figure>
+        <p>That fits the biology. BCL6 positive cells clump together in our images, and in a healthy lymph node they sit packed inside germinal centres.</p>
+        <p>Shape alone did better than you’d think. Give the model nothing but the outline and it still gets 0.595. When we checked what its answers followed most closely, cell size came out on top: the bigger the nucleus, the more likely it was to say positive. That makes some sense, because the fast dividing cells in a germinal centre tend to be large.</p>
+        <p>We also asked the model to draw its ideal version of each type. For BCL6 positive it drew bigger, brighter, grainy nuclei. For negative it drew darker ones with hollow looking centres, and we could then find cells like that in the test images. That’s a clue about what the model looks for. It isn’t proof that BCL6 causes it.</p>
+        <h3 id="what-to-be-careful-about">What to be careful about</h3>
+        <ul>
+          <li><strong>Four test samples isn’t many.</strong> There are tens of thousands of cells, but they come from only four pieces of tissue. A few more could shift the score either way.</li>
+          <li><strong>The neighbour trick could backfire.</strong> It helps when BCL6 cells clump. In a tissue where they’re scattered, the same habit could push the model towards the wrong answer.</li>
+          <li><strong>Our training outlines weren’t perfect.</strong> The missed cells were filled in as plain circles, and real nuclei aren’t circles.</li>
+          <li><strong>Finding a pattern isn’t understanding it.</strong> Bigger nuclei go with BCL6 here. That doesn’t mean BCL6 makes them bigger.</li>
+        </ul>
+        <p>The finder is the useful half right now. The BCL6 half answered the question we asked: yes, there’s a hint in the plain picture, and no, it isn’t strong enough to replace the stain.</p>
+        <h3 id="whats-next">What’s next</h3>
+        <p>Next we’d let the model improve its own outlines, and compare it with other ways of finding cells, like Cellpose.</p>
+        <h2 id="a-safety-feature-with-the-wrong-timing">A safety feature with the wrong timing</h2>
+        <p>BCL6 isn’t a broken gene that does something evil. It does the same job in a lymphoma cell that it does in a healthy one. It keeps the alarms quiet and tells the cell to keep going. The big difference is that nobody turned it off.</p>
+        <p>The next thing to look for is bigger trials that compare these drugs with existing treatment, because none of the results here had a comparison group. Arvinas says more data is coming in mid 2027. If the numbers hold up, a gene found in 1993 finally gets its drug.</p>
+        <p>This is an explainer, not medical advice. A lump that won’t go away, drenching night sweats or losing weight for no reason are worth getting checked by a doctor.</p>
+        <h2 id="sources">Sources</h2>
+        <ol class="refs">
+          <li>Hatzi K, Melnick A. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4041810/">Breaking bad in the germinal center</a>. Trends in Molecular Medicine, 2014.</li>
+          <li>Ci W, Polo JM, Melnick A. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2748732/">B-cell lymphoma 6 and the molecular pathogenesis of diffuse large B-cell lymphoma</a>. Current Opinion in Hematology, 2008.</li>
+          <li>Ye BH and colleagues. <a href="https://pubmed.ncbi.nlm.nih.gov/8235596/">Alterations of a zinc finger-encoding gene, BCL-6, in diffuse large-cell lymphoma</a>. Science, 1993. Abstract only.</li>
+          <li>Columbia University Irving Medical Center. <a href="https://www.cuimc.columbia.edu/news/first-mouse-model-develops-human-lymphoma">First Mouse Model That Develops A Human-Like Lymphoma</a>.</li>
+          <li>Duy C and colleagues. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3597744/">BCL6 enables Ph+ acute lymphoblastic leukemia cells to survive BCR-ABL1 kinase inhibition</a>. Nature, 2011.</li>
+          <li>Ai Y and colleagues. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8168288/">Progress towards B-Cell Lymphoma 6 BTB Domain Inhibitors</a>. Journal of Medicinal Chemistry, 2021.</li>
+          <li>Słabicki M and colleagues. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7816212/">Small molecule-induced polymerization triggers degradation of BCL6</a>. Nature, 2020.</li>
+          <li>Betzler AC, Ushmorov A, Brunner C. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9936310/">The transcriptional program during germinal center reaction</a>. Frontiers in Immunology, 2023. Used for BCL6 in T follicular helper cells.</li>
+          <li>Bristol Myers Squibb. <a href="https://medcommsvdp.web.bms.com/f5f8ca35-de1c-4635-8ba4-c127a1709f00/538352fb-f29c-485e-b2af-1bfe6673fdea/538352fb-f29c-485e-b2af-1bfe6673fdea_source__v.pdf">BMS-986458 poster</a>. Data to April 2025.</li>
+          <li><a href="https://www.sciencedirect.com/science/article/pii/S0006497125030551">BMS-986458 updated results from the Phase 1 dose escalation study</a>. Blood, 2025. Conference abstract, data to July 2025.</li>
+          <li>Bristol Myers Squibb. <a href="https://news.bms.com/news/corporate-financial/2025/Bristol-Myers-Squibb-Advances-Lymphoma-Research-with-New-Targeted-Protein-Degradation-and-Cell-Therapy-Data-at-ASH-2025/default.aspx">Lymphoma data at ASH 2025</a>. Press release, December 2025.</li>
+          <li>Intelligencia AI. <a href="https://www.intelligencia.ai/ash-2026-hematology-programs-to-watch/">ASH 2026: 10 Hematology Programs to Watch</a>. A third party summary of abstract 3549.</li>
+          <li>Arvinas. <a href="https://www.biopharmawatch.com/news/ARVN/arvinas-phase-1-trial-arv-393-non-hodgkin-lymphoma">Initial data from the Phase 1 trial of ARV-393</a>. Press release, December 2026, as republished by BiopharmaWatch.</li>
+          <li>Huang C, Hatzi K, Melnick A. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3604075/">Lineage-specific functions of Bcl-6 in immunity and inflammation</a>. Nature Immunology, 2013.</li>
+          <li>National Cancer Institute. <a href="https://www.seer.cancer.gov/statfacts/html/dlbcl.html">Cancer Stat Facts: DLBCL</a>. Survival data from 2016 to 2022.</li>
+          <li>Neural Network November. Capstone II, Google AI Accelerator. Our team’s slides, used for all the model results.</li>
+          <li>Schmidt U, Weigert M, Broaddus C, Myers G. <a href="https://github.com/stardist/stardist">StarDist</a>. Code and documentation, GitHub.</li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7285963/">Molecular Classification and Treatment of Diffuse Large B-cell Lymphoma</a>. Cancer Journal, 2020. Used for how common DLBCL is and how well R-CHOP works.</li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9716245/">B-cell Lymphoma 6 (BCL6): From Master Regulator of Humoral Immunity to Oncogenic Driver in Pediatric Cancers</a>.</li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8350397/">GSK137, a potent small-molecule BCL6 inhibitor with in vivo activity, suppresses antibody responses in mice</a>. Journal of Biological Chemistry, 2021.</li>
+        </ol>
+      </div>
+    </article>
+    <aside class="post-end">
+      <div class="container">
+        <a class="next-post" href="epinephrine-storm.html"><span>Read next</span><strong>Epinephrine storm: when your own adrenaline turns on you</strong></a>
+        <a class="link-chevron" href="../blog.html">All posts <span>›</span></a>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="footer blog-footer">
+    <div class="container footer-inner">
+      <p>© 2026 Ethan Soh. Research from Ethan. Written with help from Claude.</p>
+      <div class="footer-links">
+        <a href="../photography.html">Photos</a>
+        <a href="https://github.com/quantamShade0337" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/ethan-soh-9548863a9/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
