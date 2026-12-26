@@ -43,7 +43,19 @@ Test helper: `?snap` disables entrance animations (for screenshots).
 ## Add a blog post
 
 1. Copy a file in `blog/`, then change its title, description, topic, cover and text.
-2. In `blog.html`, add it at the top and move the old lead post into the list.
+2. In `blog.html`, make it the `lead-post`, and move the old lead post below it into the list:
+
+   ```html
+   <ul class="post-list">
+     <li>
+       <a class="post-row" href="blog/my-post.html">
+         <div><p class="post-meta">Topic</p><h2>Title</h2><p>One line about it.</p></div>
+         <div class="cover"><img src="blog/assets/my-cover.webp" alt="" /></div>
+       </a>
+     </li>
+   </ul>
+   ```
+
 3. Give its cover the same `view-transition-name` in both files, so the image carries over when you open it.
 
 ## Contact

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>CRISPR-Cas9: from bacterial immunity to approved medicine — Ethan Soh</title>
+  <meta name="description" content="How Cas9 works, how it fails, and what clinical trials show as of December 2026." />
+  <meta property="og:title" content="CRISPR-Cas9: from bacterial immunity to approved medicine — Ethan Soh" />
+  <meta property="og:description" content="How Cas9 works, how it fails, and what clinical trials show as of December 2026." />
+  <meta property="og:image" content="https://ethansoh.com/ethan-photo.png" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,12 92,86 8,86' fill='%231d1d1f'/></svg>" />
+  <link rel="stylesheet" href="../style.css?v=20" />
+  <link rel="stylesheet" href="../blog.css?v=2" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-nav">
+    <nav class="container" aria-label="Main">
+      <a class="site-name" href="../index.html">Ethan Soh</a>
+      <ul>
+        <li><a href="../index.html#work">Work</a></li>
+        <li class="nav-extra"><a href="../index.html#open-source">Code</a></li>
+        <li class="nav-extra"><a href="../index.html#certs">Certs</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../blog.html" aria-current="true">Blog</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="post">
+    <article class="container">
+      <header class="post-head">
+        <p class="post-meta">Research paper · <time datetime="2026-12-26">26 December 2026</time></p>
+        <h1>CRISPR-Cas9: from bacterial immunity to approved medicine</h1>
+      </header>
+      <div class="cover wide" style="view-transition-name: cover-crispr-cas9"><picture><source media="(max-width: 720px)" srcset="assets/crispr-cover-small.svg" /><img src="assets/crispr-cover.svg" width="1080" height="500" alt="A DNA double helix cut clean through, with the stretch the guide matched marked in yellow." /></picture></div>
+      <div class="prose paper">
+        <h2 id="abstract">Abstract</h2>
+        <p>CRISPR-Cas9 moved from a bacterial immune system to an approved human medicine in little more than a decade. This narrative review examines how Cas9 works, how it fails, and what clinical trials show as of December 2026. Cas9 locates and cuts DNA reliably, but the cell’s repair pathways determine the result, which makes disrupting a gene easier than correcting one. The clinical record reflects this. Exa-cel prevented severe sickle cell crises for at least a year in 29 of 30 evaluable patients, and lonvo-z reduced hereditary angioedema attacks by 87% against placebo. Both work by disruption. Serious risks remain, including large unintended deletions and a death following severe liver toxicity in a trial of nex-z. The review argues that delivery, long-term safety and access now limit the technology more than the ability to cut DNA.</p>
+        <p><strong>Keywords:</strong> CRISPR-Cas9, genome editing, DNA repair, base editing, sickle cell disease, gene therapy</p>
+        <h2 id="1-introduction">1. Introduction</h2>
+        <p>CRISPR-Cas9 began as a question about how bacteria survive viruses. In 2007, Barrangou and colleagues showed that bacteria exposed to phages insert short pieces of phage DNA into their own CRISPR loci. Adding or removing those pieces, called spacers, changed which phages the cell could resist (<a href="https://pure.psu.edu/en/publications/crispr-provides-acquired-resistance-against-viruses-in-prokaryote/">1</a>). The bacteria were keeping a genetic record of past infections and using it for defence.</p>
+        <blockquote>
+          <p>“CRISPR, together with associated cas genes, provided resistance against phages …”</p>
+          <p class="source">Barrangou and colleagues, <em>Science</em>, 2007 (<a href="https://pure.psu.edu/en/publications/crispr-provides-acquired-resistance-against-viruses-in-prokaryote/">1</a>)</p>
+        </blockquote>
+        <p>The step from immunity to engineering came in 2012. Jinek and colleagues showed that the protein Cas9 is directed to its target by two RNAs, and that the two can be fused into a single guide RNA (<a href="https://ui.adsabs.harvard.edu/abs/2012Sci...337..816J">2</a>). Changing the target now meant changing a short RNA sequence, not building a new protein. By early 2013, two groups had used the system to edit human cells (<a href="https://dspace.mit.edu/handle/1721.1/102687">3</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/3712628">4</a>).</p>
+        <p>The authors saw what this could mean. Jinek and colleagues wrote that their study “highlights the potential to exploit the system for RNA-programmable genome editing” (<a href="https://ui.adsabs.harvard.edu/abs/2012Sci...337..816J">2</a>). Mali and colleagues went further once it worked in human cells: “Our results establish an RNA-guided editing tool for facile, robust, and multiplexable human genome engineering” (<a href="https://pmc.ncbi.nlm.nih.gov/articles/3712628">4</a>).</p>
+        <p>The first Cas9 medicine was approved in the United States in December 2023 (<a href="https://www.medicaldaily.com/casgevy-crispr-sickle-cell-fda-approval-children-age-2-2026-476304">15</a>), about eleven years after the 2012 paper. This review asks why some applications of Cas9 reached patients so quickly while others have not. It argues that the answer lies mostly in what happens after the cut: how the cell repairs the break, whether the editor can reach the right tissue, and who can afford the result.</p>
+        <h2 id="2-mechanism-finding-cutting-and-repairing-dna">2. Mechanism: finding, cutting and repairing DNA</h2>
+        <p>Cas9 supplies the cut, and the cell’s own repair machinery determines the final sequence.</p>
+        <figure class="wide">
+          <div class="steps">
+            <p class="steps-title">Cas9 makes the cut, but the cell decides the edit</p>
+            <ol>
+              <li><strong>1. Find the PAM</strong>Cas9 docks where DNA reads NGG beside a possible target</li>
+              <li><strong>2. Check the match</strong>The 20-letter guide RNA pairs with one DNA strand</li>
+              <li class="key"><strong>3. Cut both strands</strong>HNH and RuvC cut 3 bp upstream of the PAM</li>
+            </ol>
+            <p class="steps-then">Then the cell repairs it, one of three ways</p>
+            <ul>
+              <li><strong>End joining (NHEJ)</strong>Preferred, but error-prone. Small indels disrupt the gene</li>
+              <li><strong>Template repair (HDR)</strong>Precise, but inefficient. Limited to S and G2 phases</li>
+              <li><strong>Large rearrangement</strong>Kilobase-scale deletions. Short-range PCR can miss them</li>
+            </ul>
+          </div>
+          <figcaption>Figure 1. From target search to repair outcome</figcaption>
+        </figure>
+        <p><strong>Finding the target.</strong> The commonly used Cas9 from <em>Streptococcus pyogenes</em> looks for a short DNA motif called the PAM, with the sequence NGG. Next to a PAM, the DNA opens and the 20-nucleotide guide segment pairs with one strand, forming a structure called an R-loop (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5111852">5</a>). The PAM therefore limits where Cas9 can cut.</p>
+        <p><strong>Cutting.</strong> Cas9 has two cutting domains. HNH cuts the strand paired with the guide, and RuvC cuts the other strand (<a href="https://ui.adsabs.harvard.edu/abs/2012Sci...337..816J">2</a>). The break falls three base pairs upstream of the PAM (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5111852">5</a>).</p>
+        <figure class="wide">
+          <a href="assets/cas9-structure.webp"><img src="assets/cas9-structure.webp" width="777" height="390" loading="lazy" alt="Six panels showing the 3D structure of Cas9 bound to guide RNA and DNA, with the PAM and the HNH and RuvC cutting sites labelled" /></a>
+          <figcaption>Figure 2. The structure of Cas9 bound to its guide RNA and target DNA. The PI domain, which reads the PAM, is yellow. The cutting domains are green (HNH) and blue (RuvC). Image: Zhou and Yao, 2023 (29), CC BY 4.0, unchanged.</figcaption>
+        </figure>
+        <p><strong>Repair.</strong> Mammalian cells tend to use non-homologous end joining (NHEJ), which is active throughout the cell cycle and error-prone. Homology-directed repair (HDR) can copy in a chosen sequence from a template. It is accurate but inefficient, and is limited to the S and G2 phases (<a href="https://pmc.ncbi.nlm.nih.gov/articles/8187289">6</a>).</p>
+        <blockquote>
+          <p>“[M]ammalian cells often prefer to repair DSBs by simpler, but more error-prone repair pathways, such as cNHEJ, which can generate undesirable mutations.”</p>
+          <p class="source">Xue and Greene, <em>Trends in Genetics</em>, 2021 (<a href="https://pmc.ncbi.nlm.nih.gov/articles/8187289">6</a>). DSBs are double-strand breaks, and cNHEJ is classic NHEJ.</p>
+        </blockquote>
+        <p>This asymmetry shapes the whole field. Disrupting a gene only needs the repair pathway that cells already favour. Rewriting a gene precisely needs the one they use less, and many cells in adult tissue are not dividing.</p>
+        <h2 id="3-specificity-two-different-kinds-of-error">3. Specificity: two different kinds of error</h2>
+        <p>Cas9 can cut in the wrong place, and it can cut in the right place with the wrong result. The first problem has improved more clearly than the second.</p>
+        <p><strong>Off-target cutting.</strong> Cas9 tolerates some mismatches between guide and DNA, so similar sequences elsewhere in the genome can be cut. Protein engineering has reduced this. SpCas9-HF1, a variant designed to make fewer nonspecific contacts with DNA, kept activity comparable to the original enzyme for more than 85% of the guides tested. With standard, non-repetitive targets, nearly all off-target events became undetectable (<a href="https://ideas.repec.org/a/nat/nature/v529y2016i7587d10.1038_nature16526.html">7</a>). “Undetectable” depends on the sensitivity of the assay, so it does not mean zero.</p>
+        <p><strong>On-target damage.</strong> Kosicki and colleagues examined the intended cut site using methods able to detect large changes. In mouse embryonic stem cells edited with an exonic guide, 10 of 48 <em>PigA</em>-deficient alleles (21%) carried deletions larger than 250 base pairs, some reaching 6 kilobases. Short-range PCR, a common way to check edits, often misses such damage (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6390938">8</a>). These cells were selected for loss of the gene, so the figure is not a rate for all edited cells.</p>
+        <blockquote>
+          <p>“We show that extensive on-target genomic damage is a common outcome at all loci and in all cell lines tested.”</p>
+          <p class="source">Kosicki and colleagues, <em>Nature Biotechnology</em>, 2018 (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6390938">8</a>)</p>
+        </blockquote>
+        <p><strong>Whose genome is checked?</strong> Off-target searches usually start from a reference genome, but patients carry variants that can create new target sites. In its 2023 review of the sickle cell therapy exa-cel, the FDA noted that one ancestry dataset used by the sponsor included only 61 people from the US Southwest. It asked its advisers whether the off-target analysis was adequate (<a href="https://www.fda.gov/media/173414/download">9</a>). Specificity is therefore partly a question of who is represented in genomic data.</p>
+        <h2 id="4-beyond-cutting-base-and-prime-editing">4. Beyond cutting: base and prime editing</h2>
+        <p>Newer editors keep Cas9’s ability to find a sequence but avoid the double-strand break, which removes much of the dependence on NHEJ and HDR.</p>
+        <figure class="wide">
+          <a href="assets/editor-outcomes.webp"><img src="assets/editor-outcomes.webp" width="708" height="548" loading="lazy" alt="Diagram comparing Cas9 nuclease, base editing and prime editing, with the DNA changes each one produces" /></a>
+          <figcaption>Figure 3. What each editor does to DNA. Cas9 makes a double-strand break (DSB), while base and prime editors nick one strand. Image: Zhou and Yao, 2023 (29), CC BY 4.0, unchanged.</figcaption>
+        </figure>
+        <div class="table-scroll wide" role="region" aria-label="Comparison of editing approaches" tabindex="0">
+          <table>
+            <tr><th scope="col">Approach</th><th scope="col">What it does</th><th scope="col">Reported performance</th><th scope="col">Main constraint</th></tr>
+            <tr><td>Cas9 nuclease</td><td>Cuts both strands</td><td>Disrupts genes effectively</td><td>Repair outcome is hard to control</td></tr>
+            <tr><td>Cytosine base editor (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4873371">10</a>)</td><td>Changes C to T (or G to A)</td><td>About 15 to 75% correction in cell lines; indels typically ≤1%</td><td>Edits other Cs inside a window of about five nucleotides</td></tr>
+            <tr><td>Adenine base editor (<a href="https://ideas.repec.org/a/nat/nature/v551y2017i7681d10.1038_nature24644.html">11</a>)</td><td>Changes A to G (or T to C)</td><td>About 50% conversion in human cells; indels typically ≤0.1%</td><td>Limited to this class of change</td></tr>
+            <tr><td>Prime editor (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6907074">12</a>)</td><td>Writes new sequence copied from an extended guide RNA</td><td>More than 175 edits shown, including all 12 point mutations</td><td>Larger, more complex system to deliver</td></tr>
+          </table>
+        </div>
+        <p>The percentages come from different cells, targets and assays, so they should not be ranked against one another.</p>
+        <p>Anzalone and colleagues wrote that prime editing “in principle can correct up to 89% of known genetic variants associated with human diseases” (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6907074">12</a>). That figure describes which sequence changes are possible. It does not account for whether an editor can reach the affected tissue, or whether correction would still help once disease has developed.</p>
+        <h2 id="5-clinical-evidence">5. Clinical evidence</h2>
+        <p>The strongest clinical results come from switching off a DNA element in blood stem cells or the liver.</p>
+        <div class="table-scroll wide" role="region" aria-label="Clinical results by therapy" tabindex="0">
+          <table>
+            <tr><th scope="col">Therapy and disease</th><th scope="col">Edit</th><th scope="col">Study</th><th scope="col">Main result</th></tr>
+            <tr><td>Exa-cel, sickle cell disease</td><td>Disrupts a <em>BCL11A</em> enhancer in stem cells outside the body</td><td>Single-arm; 44 treated, 30 evaluable</td><td>29 of 30 free of severe crises for ≥12 months (<a href="https://publires.unicatt.it/en/publications/exagamglogene-autotemcel-for-severe-sickle-cell-disease/">13</a>)</td></tr>
+            <tr><td>Nex-z, transthyretin amyloidosis with cardiomyopathy</td><td>Disrupts <em>TTR</em> in the liver</td><td>Phase 1, single-arm; 36 treated</td><td>Serum TTR down 90% at 12 months (<a href="https://discovery.ucl.ac.uk/id/eprint/10204600/1/Gillmore_24-12309_NEJM_Fontana.pdf">17</a>)</td></tr>
+            <tr><td>Lonvo-z, hereditary angioedema</td><td>Disrupts <em>KLKB1</em> in the liver</td><td>Phase 3, randomised, placebo-controlled; 80 patients</td><td>87% fewer attacks than placebo (<a href="https://crisprmedicinenews.com/news/clinical-single-crispr-infusion-curbs-hereditary-angioedema-attacks/">21</a>)</td></tr>
+            <tr><td>Personalised base editor, CPS1 deficiency</td><td>Corrects one patient’s mutation in the liver</td><td>One infant</td><td>More dietary protein tolerated on half the dose of one medicine (<a href="https://www.statnews.com/wp-content/uploads/2026/02/13_Patient-Specific-In-Vivo-Gene-Editing-to-Treat-a-Rare-Genetic-Disease.pdf">23</a>)</td></tr>
+          </table>
+        </div>
+        <figure class="wide">
+          <a href="assets/ex-vivo-in-vivo.webp"><img src="assets/ex-vivo-in-vivo.webp" width="750" height="500" loading="lazy" alt="Diagram of cells being removed, edited and returned to a patient, compared with editing delivered by injection into the body" /></a>
+          <figcaption>Figure 4. Two routes to a patient. In (a), cells are edited outside the body and returned, as with exa-cel. In (b), the editor is delivered into the body, as with nex-z and lonvo-z. Image: Zheng and colleagues, 2024 (30), CC BY 4.0, unchanged.</figcaption>
+        </figure>
+        <h3 id="5-1-sickle-cell-disease">5.1 Sickle cell disease</h3>
+        <p>Exa-cel (Casgevy) does not repair the sickle mutation. It disrupts an enhancer of <em>BCL11A</em>, a gene that represses fetal haemoglobin in red blood cell precursors. Fetal haemoglobin then rises and can reduce the severity of the disease (<a href="https://www.fda.gov/media/173414/download">9</a>).</p>
+        <p>In the pivotal trial, 29 of 30 evaluable patients (97%; 95% CI, 83 to 100) had no severe vaso-occlusive crises for at least 12 consecutive months (<a href="https://publires.unicatt.it/en/publications/exagamglogene-autotemcel-for-severe-sickle-cell-disease/">13</a>). A 2026 conference presentation reported follow-up of up to 6.1 years. It also recorded one death, from COVID-19 respiratory failure, that was judged unrelated to exa-cel (<a href="https://www.medizin.uni-tuebingen.de/files/view/LkeQN9jWdJwnQ7ZqDaOEw84z/Lang-EBMT+2026+TDT-SCD+Oral+DRAFT+17Mar2026_Author+approval.pdf">14</a>). In July 2026, US approval was extended from patients aged 12 and older to those aged 2 and older (<a href="https://www.medicaldaily.com/casgevy-crispr-sickle-cell-fda-approval-children-age-2-2026-476304">15</a>).</p>
+        <blockquote>
+          <p>“Treatment with exa-cel eliminated vaso-occlusive crises in 97% of patients with sickle cell disease for a period of 12 months or more.”</p>
+          <p class="source">Frangoul and colleagues, <em>New England Journal of Medicine</em>, 2024 (<a href="https://publires.unicatt.it/en/publications/exagamglogene-autotemcel-for-severe-sickle-cell-disease/">13</a>). The 97% refers to the 30 patients who could be evaluated, not all 44 treated.</p>
+        </blockquote>
+        <p>The treatment is demanding. Stem cells are collected, edited and returned after busulfan chemotherapy has cleared the bone marrow, and the safety profile largely reflects that process (<a href="https://publires.unicatt.it/en/publications/exagamglogene-autotemcel-for-severe-sickle-cell-disease/">13</a>).</p>
+        <h3 id="5-2-editing-inside-the-body">5.2 Editing inside the body</h3>
+        <p>Lipid nanoparticles can carry Cas9 mRNA and a guide RNA to the liver through a single infusion. In the first such study, six patients with hereditary transthyretin amyloidosis were treated. Mean serum TTR fell by 52% at the lower dose and 87% at the higher dose (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8417911">16</a>). A later study in 36 patients with cardiomyopathy found a 90% fall at 12 months. It had no control group, so it could not establish clinical benefit (<a href="https://discovery.ucl.ac.uk/id/eprint/10204600/1/Gillmore_24-12309_NEJM_Fontana.pdf">17</a>).</p>
+        <p>The phase 3 programme then exposed a serious risk. In October 2025, the FDA paused two nex-z trials after a patient developed grade 4 liver enzyme elevations with raised bilirubin, and later died (<a href="https://www.sec.gov/Archives/edgar/data/1652130/000119312526023387/d29201d8k.htm">18</a>). The company said that the patient’s other illnesses complicated the case. More than 450 people were estimated to have been dosed by then (<a href="https://oligotherapeutics.org/phase-3-trials-of-intellias-nex-z-crispr-therapy-resume-after-the-clinical-holds-are-lifted/">20</a>). The holds were lifted in January and March 2026, with closer liver monitoring and new exclusion criteria (<a href="https://www.sec.gov/Archives/edgar/data/1652130/000119312526023387/d29201d8k.htm">18</a>, <a href="https://www.talk.bio/2026/03/fda-fully-lifts-clinical-hold-on.html">19</a>). A single death cannot give a reliable risk estimate, but it shows why small early trials cannot rule out rare harms.</p>
+        <p>Lonvo-z provides the strongest controlled evidence among the therapies reviewed here. In a double-blind trial of 80 patients, the mean monthly attack rate from weeks 5 to 28 was 0.26 with treatment and 2.10 with placebo. In total, 62% of treated patients were attack-free, compared with 11% on placebo (<a href="https://crisprmedicinenews.com/news/clinical-single-crispr-infusion-curbs-hereditary-angioedema-attacks/">21</a>). The FDA has accepted the application for priority review, with a decision due by 10 March 2027 (<a href="https://www.medicaldaily.com/fda-priority-review-lonvo-z-crispr-hereditary-angioedema-march-2027-478410">22</a>).</p>
+        <h3 id="5-3-a-treatment-for-one-person">5.3 A treatment for one person</h3>
+        <p>In 2025, an infant with CPS1 deficiency, a severe disorder of ammonia processing, received an adenine base editor designed for their own mutation. The first dose was given at about seven months of age. After two doses, the infant tolerated more protein, and one ammonia-lowering medicine was halved. No serious adverse events were reported, although liver enzymes rose temporarily (<a href="https://www.statnews.com/wp-content/uploads/2026/02/13_Patient-Specific-In-Vivo-Gene-Editing-to-Treat-a-Rare-Genetic-Disease.pdf">23</a>).</p>
+        <p>The evidence is one patient followed for seven weeks, without a liver biopsy to confirm correction. It demonstrates that rapid personalised editing is feasible. It does not establish long-term benefit.</p>
+        <p>Joni Rutter, who directs one of the US National Institutes of Health centres, said the platform “promises a new era of precision medicine for hundreds of rare diseases” (<a href="https://www.nih.gov/news-events/news-releases/infant-rare-incurable-disease-first-successfully-receive-personalized-gene-therapy-treatment">27</a>). That is a hope for the approach. One case cannot yet support it as a finding.</p>
+        <h2 id="6-discussion">6. Discussion</h2>
+        <h3 id="6-1-the-early-successes-share-a-pattern">6.1 The early successes share a pattern</h3>
+        <p>Exa-cel, nex-z and lonvo-z all disrupt a sequence instead of correcting one. All three also act on cells that are unusually accessible: blood stem cells can be edited outside the body, and the liver readily takes up lipid nanoparticles. This suggests that the first Cas9 medicines succeeded by matching the disease to the tool’s strengths. It is an interpretation drawn from a few selected therapies, not a tested result.</p>
+        <p>If the pattern holds, results in the blood and liver should not be assumed to transfer to the brain, heart or muscle. Those tissues pose a delivery problem that a more precise editor does not solve.</p>
+        <h3 id="6-2-permanence-raises-the-standard-of-evidence">6.2 Permanence raises the standard of evidence</h3>
+        <p>A lasting edit is the main attraction and the main risk. A patient can stop taking a pill, but cannot reverse a disrupted gene. Trials lasting months can show benefit, while rare or delayed harms need larger groups and years of follow-up.</p>
+        <h3 id="6-3-access-may-limit-impact-more-than-biology">6.3 Access may limit impact more than biology</h3>
+        <p>Exa-cel’s US list price is about $2.2 million (<a href="https://www.medicaldaily.com/casgevy-crispr-sickle-cell-fda-approval-children-age-2-2026-476304">15</a>). About 80% of the roughly 515,000 babies born with sickle cell disease each year are in sub-Saharan Africa, where the specialised facilities it requires are scarce (<a href="https://www.independent.co.ug/breakthrough-sickle-cell-gene-therapy-a-distant-hope-in-africa/">24</a>). The organisers of the 2023 international genome editing summit called the cost of current somatic gene therapies “unsustainable” (<a href="https://royalsociety.org/news/2023/03/statement-third-international-summit-human-genome-editing/">25</a>).</p>
+        <blockquote>
+          <p>“A global commitment to affordable, equitable access to these treatments is urgently needed.”</p>
+          <p class="source">Organising Committee, Third International Summit on Human Genome Editing, 2023 (<a href="https://royalsociety.org/news/2023/03/statement-third-international-summit-human-genome-editing/">25</a>)</p>
+        </blockquote>
+        <p>The World Health Organization made a similar point in 2021. Its Director-General, Tedros Adhanom Ghebreyesus, said the technology should benefit “all people, instead of fueling more health inequity between and within countries” (<a href="https://www.who.int/news/item/12-07-2021-who-issues-new-recommendations-on-human-genome-editing-for-the-advancement-of-public-health">28</a>).</p>
+        <p>Editing inside the body could help because it avoids stem cell collection and chemotherapy. Whether it will be cheaper for patients remains unproven.</p>
+        <h3 id="6-4-heritable-editing-is-a-separate-question">6.4 Heritable editing is a separate question</h3>
+        <p>Every therapy in this review targets somatic cells, so the changes are not intended to be inherited. Editing embryos is different, because future generations would carry the change without consenting to it. In 2018, He Jiankui announced the birth of twins whose embryos had been edited to resist HIV, which drew broad scientific condemnation (<a href="https://www.nationalacademies.org/news/one-year-after-hong-kong-summit-developments-in-human-genome-editing-underscore-urgency-for-international-agreement-on-standards-and-oversight">26</a>). The 2023 summit organisers concluded that heritable editing “remains unacceptable at this time” (<a href="https://royalsociety.org/news/2023/03/statement-third-international-summit-human-genome-editing/">25</a>).</p>
+        <p>The on-target damage described in Section 3 strengthens that position. An unnoticed deletion in an embryo could affect every cell of the resulting person.</p>
+        <h3 id="6-5-limitations-of-this-review">6.5 Limitations of this review</h3>
+        <ul>
+          <li>This is a narrative review, not a systematic one. Sources were selected for relevance, so selection bias is possible.</li>
+          <li>Some papers were consulted only as abstracts: references 1, 2, 3, 7, 11 and 13.</li>
+          <li>The lonvo-z results, the first nex-z study and recent regulatory events are cited through secondary reports, company filings or news coverage.</li>
+          <li>Several trials were funded by the companies developing the therapies.</li>
+          <li>The review covers human medicine only and leaves out agriculture, diagnostics and gene drives.</li>
+        </ul>
+        <h2 id="7-conclusion">7. Conclusion</h2>
+        <p>Cas9 made it simple to choose where to cut DNA. Its first medical successes came from diseases where a cut is enough, in tissues that are easy to reach. Base and prime editing widen the range of possible changes, but they do not remove the problems of delivery, long-term safety and cost.</p>
+        <p>The next useful tests are therefore practical ones: whether editing works safely beyond the blood and liver, whether benefits last for decades, and whether treatment reaches the places where disease is most common.</p>
+        <h2 id="references">References</h2>
+        <p>Numbers match the citations in the text. Each link goes to the page consulted.</p>
+        <ol class="refs">
+          <li>Barrangou R, Fremaux C, Deveau H, et al. <a href="https://pure.psu.edu/en/publications/crispr-provides-acquired-resistance-against-viruses-in-prokaryote/">CRISPR provides acquired resistance against viruses in prokaryotes</a>. <em>Science</em>. 2007;315(5819):1709 to 1712.</li>
+          <li>Jinek M, Chylinski K, Fonfara I, et al. <a href="https://ui.adsabs.harvard.edu/abs/2012Sci...337..816J">A programmable dual-RNA-guided DNA endonuclease in adaptive bacterial immunity</a>. <em>Science</em>. 2012;337:816 to 821. doi:10.1126/science.1225829</li>
+          <li>Cong L, Ran FA, Cox D, et al. <a href="https://dspace.mit.edu/handle/1721.1/102687">Multiplex genome engineering using CRISPR/Cas systems</a>. <em>Science</em>. 2013;339(6121):819 to 823. doi:10.1126/science.1231143</li>
+          <li>Mali P, Yang L, Esvelt KM, et al. <a href="https://pmc.ncbi.nlm.nih.gov/articles/3712628">RNA-guided human genome engineering via Cas9</a>. <em>Science</em>. 2013;339(6121):823 to 826. doi:10.1126/science.1232033</li>
+          <li>Jiang F, Taylor DW, et al. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5111852">Structures of a CRISPR-Cas9 R-loop complex primed for DNA cleavage</a>. <em>Science</em>. 2016. doi:10.1126/science.aad8292</li>
+          <li>Xue C, Greene EC. <a href="https://pmc.ncbi.nlm.nih.gov/articles/8187289">DNA repair pathway choices in CRISPR-Cas9-mediated genome editing</a>. <em>Trends in Genetics</em>. 2021;37(7):639 to 656. doi:10.1016/j.tig.2021.02.008</li>
+          <li>Kleinstiver BP, Pattanayak V, Prew MS, et al. <a href="https://ideas.repec.org/a/nat/nature/v529y2016i7587d10.1038_nature16526.html">High-fidelity CRISPR-Cas9 nucleases with no detectable genome-wide off-target effects</a>. <em>Nature</em>. 2016;529:490 to 495. doi:10.1038/nature16526</li>
+          <li>Kosicki M, Tomberg K, Bradley A. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6390938">Repair of double-strand breaks induced by CRISPR-Cas9 leads to large deletions and complex rearrangements</a>. <em>Nature Biotechnology</em>. 2018;36(8):765 to 771. doi:10.1038/nbt.4192</li>
+          <li>US Food and Drug Administration. <a href="https://www.fda.gov/media/173414/download">Briefing document: BLA 125787, exagamglogene autotemcel</a>. Advisory committee meeting, 31 October 2023.</li>
+          <li>Komor AC, Kim YB, Packer MS, Zuris JA, Liu DR. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4873371">Programmable editing of a target base in genomic DNA without double-stranded DNA cleavage</a>. <em>Nature</em>. 2016;533:420 to 424. doi:10.1038/nature17946</li>
+          <li>Gaudelli NM, Komor AC, Rees HA, et al. <a href="https://ideas.repec.org/a/nat/nature/v551y2017i7681d10.1038_nature24644.html">Programmable base editing of A•T to G•C in genomic DNA without DNA cleavage</a>. <em>Nature</em>. 2017;551:464 to 471. doi:10.1038/nature24644</li>
+          <li>Anzalone AV, Randolph PB, Davis JR, et al. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6907074">Search-and-replace genome editing without double-strand breaks or donor DNA</a>. <em>Nature</em>. 2019;576:149 to 157. doi:10.1038/s41586-019-1711-4</li>
+          <li>Frangoul H, Locatelli F, Sharma A, et al. <a href="https://publires.unicatt.it/en/publications/exagamglogene-autotemcel-for-severe-sickle-cell-disease/">Exagamglogene autotemcel for severe sickle cell disease</a>. <em>New England Journal of Medicine</em>. 2024;390:1649 to 1662.</li>
+          <li>Lang P, et al. <a href="https://www.medizin.uni-tuebingen.de/files/view/LkeQN9jWdJwnQ7ZqDaOEw84z/Lang-EBMT+2026+TDT-SCD+Oral+DRAFT+17Mar2026_Author+approval.pdf">Exa-cel in transfusion-dependent beta-thalassaemia and sickle cell disease</a>. EBMT 2026 oral presentation, draft slides dated 17 March 2026. Descriptive title.</li>
+          <li>Medical Daily. <a href="https://www.medicaldaily.com/casgevy-crispr-sickle-cell-fda-approval-children-age-2-2026-476304">The world’s first CRISPR gene therapy just got approved for children as young as 2 with sickle cell disease</a>. 2026.</li>
+          <li>Batista AR, Flotte TR. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8417911">Commentary on the first in vivo CRISPR-Cas9 study in transthyretin amyloidosis</a>. <em>Molecular Therapy</em>. 2021;29(9):2633 to 2634. Reports Gillmore JD, et al. <em>New England Journal of Medicine</em>. 2021;385:493 to 502. doi:10.1056/NEJMoa2107454</li>
+          <li>Fontana M, et al. <a href="https://discovery.ucl.ac.uk/id/eprint/10204600/1/Gillmore_24-12309_NEJM_Fontana.pdf">Nex-z in transthyretin amyloidosis with cardiomyopathy, author manuscript</a>. <em>New England Journal of Medicine</em>. 2024. ClinicalTrials.gov NCT04601051. Descriptive title.</li>
+          <li>Intellia Therapeutics. <a href="https://www.sec.gov/Archives/edgar/data/1652130/000119312526023387/d29201d8k.htm">Form 8-K</a>. US Securities and Exchange Commission, January 2026.</li>
+          <li>Talk.bio. <a href="https://www.talk.bio/2026/03/fda-fully-lifts-clinical-hold-on.html">FDA fully lifts clinical hold on Intellia Therapeutics’ CRISPR gene therapy trials for ATTR amyloidosis</a>. March 2026.</li>
+          <li>Oligonucleotide Therapeutics Society. <a href="https://oligotherapeutics.org/phase-3-trials-of-intellias-nex-z-crispr-therapy-resume-after-the-clinical-holds-are-lifted/">Phase 3 trials of Intellia’s nex-z CRISPR therapy resume after the clinical holds are lifted</a>. 14 May 2026.</li>
+          <li>Palmgren G. <a href="https://crisprmedicinenews.com/news/clinical-single-crispr-infusion-curbs-hereditary-angioedema-attacks/">Single CRISPR infusion curbs hereditary angioedema attacks</a>. <em>CRISPR Medicine News</em>. 17 June 2026. Reports the HAELO trial, doi:10.1056/NEJMoa2600931</li>
+          <li>Brooks D. <a href="https://www.medicaldaily.com/fda-priority-review-lonvo-z-crispr-hereditary-angioedema-march-2027-478410">A one-time CRISPR infusion for hereditary angioedema now has a March decision date and no advisory panel</a>. <em>Medical Daily</em>. 9 September 2026.</li>
+          <li>Musunuru K, et al. <a href="https://www.statnews.com/wp-content/uploads/2026/02/13_Patient-Specific-In-Vivo-Gene-Editing-to-Treat-a-Rare-Genetic-Disease.pdf">Patient-specific in vivo gene editing to treat a rare genetic disease</a>. <em>New England Journal of Medicine</em>. 2025;392:2235 to 2243. doi:10.1056/NEJMoa2504747</li>
+          <li>Musenze J. <a href="https://www.independent.co.ug/breakthrough-sickle-cell-gene-therapy-a-distant-hope-in-africa/">Breakthrough sickle cell gene therapy a distant hope in Africa</a>. <em>The Independent</em> (Uganda) / SciDev.Net. Undated.</li>
+          <li>Organising Committee of the Third International Summit on Human Genome Editing. <a href="https://royalsociety.org/news/2023/03/statement-third-international-summit-human-genome-editing/">Statement</a>. Royal Society, March 2023.</li>
+          <li>Galvin M. <a href="https://www.nationalacademies.org/news/one-year-after-hong-kong-summit-developments-in-human-genome-editing-underscore-urgency-for-international-agreement-on-standards-and-oversight">One year after Hong Kong summit, developments in human genome editing underscore urgency for international agreement on standards and oversight</a>. National Academies, December 2019.</li>
+          <li>US National Institutes of Health. <a href="https://www.nih.gov/news-events/news-releases/infant-rare-incurable-disease-first-successfully-receive-personalized-gene-therapy-treatment">Infant with rare, incurable disease is first to successfully receive personalized gene therapy treatment</a>. 15 May 2025.</li>
+          <li>World Health Organization. <a href="https://www.who.int/news/item/12-07-2021-who-issues-new-recommendations-on-human-genome-editing-for-the-advancement-of-public-health">WHO issues new recommendations on human genome editing for the advancement of public health</a>. 12 July 2021.</li>
+          <li>Zhou L, Yao S. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10080534">Recent advances in therapeutic CRISPR-Cas9 genome editing: mechanisms and applications</a>. <em>Molecular Biomedicine</em>. 2023;4:10. doi:10.1186/s43556-023-00115-5. Source of Figures 2 and 3, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+          <li>Zheng Y, Li Y, Zhou K, Li T, VanDusen NJ, Hua Y. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10897424">Precise genome-editing in human diseases: mechanisms, strategies and applications</a>. <em>Signal Transduction and Targeted Therapy</em>. 2024;9:47. doi:10.1038/s41392-024-01750-2. Source of Figure 4, made by its authors with BioRender and licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+        </ol>
+      </div>
+    </article>
+    <aside class="post-end">
+      <div class="container">
+        <a class="link-chevron" href="../blog.html">Back to the blog <span>›</span></a>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="footer blog-footer">
+    <div class="container footer-inner">
+      <p>© 2026 Ethan Soh. Built with focus and spite.</p>
+      <div class="footer-links">
+        <a href="../photography.html">Photos</a>
+        <a href="https://github.com/quantamShade0337" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/ethan-soh-9548863a9/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
