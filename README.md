@@ -22,6 +22,9 @@ HTML + CSS + vanilla JavaScript. No build step, no dependencies, no web fonts.
 index.html      # markup
 style.css       # design system + components
 main.js         # interactions, repo/cert rendering
+blog.html       # blog index
+blog/           # one HTML file per post, images in blog/assets
+blog.css        # blog index + post styles
 DESIGN.md       # Apple design spec the site follows
 index.old.html  # previous version (kept as reference)
 ```
@@ -36,6 +39,12 @@ python3 dev_server.py
 The development server disables caching and serves `404.html` for missing routes.
 
 Test helper: `?snap` disables entrance animations (for screenshots).
+
+## Add a blog post
+
+1. Copy a file in `blog/`, then change its title, description, topic, cover and text.
+2. In `blog.html`, add it at the top and move the old lead post into the list.
+3. Give its cover the same `view-transition-name` in both files, so the image carries over when you open it.
 
 ## Contact
 
