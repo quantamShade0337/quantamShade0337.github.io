@@ -1,9 +1,7 @@
 .story-hero { padding: 32px 0 120px; }
-.story-back { display: inline-block; color: var(--gray); font-size: 15px; padding: 10px 0; transition: color .2s var(--ease); }
-.story-back:hover { color: var(--ink); }
-.story-intro { max-width: 880px; padding: 110px 0 72px; }
+.story-intro { max-width: 880px; padding: 72px 0 56px; }
 .story-kicker { color: var(--gray); font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-.story-intro h1 { max-width: 900px; font-size: clamp(44px, 6vw, 80px); font-weight: 700; line-height: .96; letter-spacing: -.04em; margin: 14px 0 28px; }
+.story-intro h1 { max-width: 900px; font-size: clamp(44px, 6vw, 80px); font-weight: 600; line-height: .96; letter-spacing: -.04em; margin: 14px 0 28px; }
 .story-lead { max-width: 720px; color: var(--gray); font-size: clamp(20px, 2.5vw, 28px); line-height: 1.4; letter-spacing: -.018em; }
 .story-cover img { width: 100%; height: min(68vw, 680px); object-fit: cover; object-position: center 40%; border-radius: 22px; }
 .story-cover figcaption, .story-photo figcaption { color: var(--gray); font-size: 13px; margin-top: 12px; }
@@ -11,7 +9,7 @@
 .story-section { padding: 140px 0; }
 .story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 88px; align-items: center; }
 .story-grid-reverse .print-visual { order: 0; }
-.story-copy h2, .story-narrow h2, .story-dark-copy h2, .story-closing h2 { font-size: clamp(38px, 5vw, 62px); font-weight: 700; line-height: 1.04; letter-spacing: -.03em; margin: 16px 0 30px; }
+.story-copy h2, .story-narrow h2, .story-dark-copy h2, .story-closing h2 { font-size: clamp(38px, 5vw, 62px); font-weight: 600; line-height: 1.04; letter-spacing: -.03em; margin: 16px 0 30px; }
 .story-copy > p:not(.story-number), .story-dark-copy > p:not(.story-number) { color: #515154; font-size: 18px; line-height: 1.62; letter-spacing: -.012em; margin-top: 18px; }
 .story-photo img { width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; object-position: center 44%; border-radius: 20px; box-shadow: 0 24px 48px rgba(0, 0, 0, .12); }
 
@@ -59,7 +57,7 @@
 
 @media (max-width: 800px) {
   .story-hero { padding-bottom: 88px; }
-  .story-intro { padding: 72px 0 52px; }
+  .story-intro { padding: 36px 0 40px; }
   .story-section { padding: 96px 0; }
   .story-grid, .story-split { grid-template-columns: 1fr; gap: 56px; }
   .story-columns { grid-template-columns: 1fr; gap: 22px; }

@@ -111,13 +111,15 @@
   const repoToggle = $("#repoToggle");
   const PEEK = 64; // px of row 3 left peeking under the fade
 
+  const peekFrom = () => (matchMedia("(max-width: 640px)").matches ? 3 : 6);
+
   const updateRepoClip = () => {
     const visible = $$(".repo-card", repoGrid).filter((c) => !c.classList.contains("hide"));
-    const clippable = visible.length > 6;
+    const clippable = visible.length > peekFrom();
     repoToggle.hidden = !clippable;
     repoToggle.textContent = reposExpanded ? "Show less" : "Show more";
     if (!reposExpanded && clippable) {
-      repoClipbox.style.height = visible[6].offsetTop + PEEK + "px";
+      repoClipbox.style.height = visible[peekFrom()].offsetTop + PEEK + "px";
       repoClipbox.classList.add("clipped");
       visible.forEach((c) => c.classList.add("in")); // peeking cards shouldn't sit un-revealed
     } else {
@@ -145,7 +147,8 @@
 
   addEventListener("resize", () => { if (!reposExpanded) updateRepoClip(); });
 
-  const renderRepos = (repos) => {
+  const renderRepos = (all) => {
+    const repos = all.filter((r) => r.description); // a card with nothing to say is just noise
     repoGrid.innerHTML = repos.map((r, i) => {
       const lang = r.language || "";
       const dot = lang
@@ -157,7 +160,7 @@
       return `
       <a class="repo-card reveal" data-lang="${lang}" href="${r.html_url}" target="_blank" rel="noopener" style="--d:${Math.min(i % 9, 6) * 0.04}s">
         <div class="repo-top"><span class="repo-name">${r.name}</span><span class="repo-arrow">↗</span></div>
-        <p class="repo-desc">${r.description || "No description — the code speaks for itself."}</p>
+        <p class="repo-desc">${r.description}</p>
         <div class="repo-meta">${dot}<span>Updated ${relTime(r.pushed_at)}</span>${live}</div>
       </a>`;
     }).join("");
@@ -284,9 +287,9 @@
 
   const CERTS = [
     { issuer: "Apple", name: "App Development with Swift — Certified User", meta: "Issued Mar 2026 · Expires Mar 2031", id: "Certiport-verified" },
+    { issuer: "IMDA", name: "Swift Accelerator Programme", meta: "Issued Jan 2026 · Apple · IMDA · SwiftInSG" },
     { issuer: "Apple", name: "Apple Teacher (Swift)", meta: "Issued Apr 2026 · Swift, Education" },
     { issuer: "Apple", name: "Apple Teacher (Mac)", meta: "Issued Apr 2026 · Education" },
-    { issuer: "IMDA", name: "Swift Accelerator Programme", meta: "Issued Jan 2026 · Apple · IMDA · SwiftInSG" },
     { issuer: "Microsoft", name: "Microsoft Azure for AI and Machine Learning", meta: "Issued Apr 2026", id: "XC45A330EW3W" },
     { issuer: "Google", name: "Google AI Essentials", meta: "Issued Apr 2026", id: "6QRMLC6WP507" },
     { issuer: "Google", name: "Discover the Art of Prompting", meta: "Issued Apr 2026", id: "I4SPVPNGZ9EH" },
@@ -302,6 +305,13 @@
         <p class="cert-meta">${c.issuer} · ${c.meta}${c.id ? ` · ID ${c.id}` : ""}</p>
       </div>
     </article>`).join("");
+
+  const certToggle = $("#certToggle");
+  certToggle.addEventListener("click", () => {
+    const open = $("#certGrid").classList.toggle("open");
+    certToggle.setAttribute("aria-expanded", open);
+    certToggle.textContent = open ? "Show fewer" : `Show all ${CERTS.length}`;
+  });
 
   const KONAMI = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
   let ki = 0;

@@ -7,9 +7,11 @@
   <title>Scripties — your pocket speaking coach</title>
   <meta name="description" content="Scripties is an iOS app that listens to you rehearse and tells you the truth about your pacing. Built by Ethan Soh during Swift Accelerator 2025." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,12 92,86 8,86' fill='%231d1d1f'/></svg>" />
-  <link rel="stylesheet" href="style.css?v=13" />
+  <link rel="stylesheet" href="style.css?v=20" />
   <style>
-    .sp-hero { padding: calc(var(--nav-h) + 88px) 0 96px; }
+    .sp-hero { padding: 72px 0 96px; }
+    .sp-hero .hero-title { line-height: 1.18; }
+    .sp-hero .hero-photo img.shot { aspect-ratio: 412 / 746; border-radius: 28px; }
     .sp-hero .hero-grid { grid-template-columns: 1.15fr .85fr; }
     .sp-hero .hero-photo img {
       width: 100%; max-width: 300px; margin: 0 auto;
@@ -17,51 +19,51 @@
     }
     .sp-feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
     .sp-stat-strip { display: flex; gap: 48px; flex-wrap: wrap; margin-top: 40px; }
-    .sp-stat-strip strong { display: block; font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+    .sp-stat-strip strong { display: block; font-size: 34px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
     .sp-stat-strip span { font-size: 13px; color: var(--gray); }
     .sp-story p { color: #515154; font-size: 17px; line-height: 1.55; max-width: 58ch; margin-bottom: 16px; }
-    @media (max-width: 960px) { .sp-feature-grid { grid-template-columns: 1fr; } }
+    .sp-story h2 { font-size: clamp(34px, 4.6vw, 52px); font-weight: 600; line-height: 1.08; letter-spacing: -.02em; margin-bottom: 20px; }
+    .sp-feature-grid .beyond-card p { font-size: 15px; }
+    @media (max-width: 960px) { .sp-hero .hero-grid, .sp-feature-grid { grid-template-columns: 1fr; } }
   </style>
+  <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
-  <header class="nav" id="nav">
-    <div class="nav-inner">
-      <a class="brand" href="index.html" aria-label="Ethan Soh — home">
-        <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,12 92,86 8,86"/></svg>
-        <span>Ethan Soh</span>
-      </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="index.html#work">Work</a>
-        <a href="index.html#open-source">Open Source</a>
-        <a href="index.html#certs">Certifications</a>
-        <a href="index.html#about">About</a>
-      </nav>
-      <a class="btn btn-blue btn-sm" href="index.html#contact">Get in touch</a>
-    </div>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-nav">
+    <nav class="container" aria-label="Main">
+      <a class="site-name" href="index.html">Ethan Soh</a>
+      <ul>
+        <li><a href="index.html#work">Work</a></li>
+        <li class="nav-extra"><a href="index.html#open-source">Code</a></li>
+        <li class="nav-extra"><a href="index.html#certs">Certs</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+    </nav>
   </header>
 
-  <main>
+  <main id="main">
     <section class="sp-hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="hero-eyebrow reveal">iOS · Swift Accelerator 2025</p>
-          <h1 class="hero-title reveal" style="--d:.08s">Your pocket <span class="hl">speaking coach</span>.</h1>
-          <p class="hero-lead reveal" style="--d:.18s">
+          <p class="hero-eyebrow">iOS · Swift Accelerator 2025</p>
+          <h1 class="hero-title">Your pocket <span class="hl">speaking coach</span>.</h1>
+          <p class="hero-lead">
             Scripties listens while you rehearse and tells you the truth — how fast
             you're going, how steady you sound, and where it fell apart. Like a
             speech coach, minus the judgemental eyebrows.
           </p>
-          <div class="cta-row reveal" style="--d:.28s">
+          <div class="cta-row">
             <a class="btn btn-blue" href="index.html#contact">Ask me about it</a>
             <a class="link-chevron" href="index.html#work">Back to the work <span>›</span></a>
           </div>
-          <div class="sp-stat-strip reveal" style="--d:.38s">
+          <div class="sp-stat-strip">
             <div><strong>207</strong><span>wpm — me, panicking</span></div>
             <div><strong>120</strong><span>wpm — the ideal</span></div>
             <div><strong>80–85%</strong><span>consistency sweet spot</span></div>
           </div>
         </div>
-        <div class="hero-photo reveal" style="--d:.2s">
+        <div class="hero-photo">
           <img class="shot shot-phone" src="shot-scripties.webp?v=2" width="412" height="746" alt="Scripties review screen showing words per minute and consistency scores" style="transform:none" />
         </div>
       </div>
@@ -98,7 +100,7 @@
       </div>
     </section>
     <section class="section">
-      <div class="container band-grid">
+      <div class="container about-grid">
         <div class="sp-story">
           <h2 class="reveal">Why this exists.</h2>
           <p class="reveal">I've been obsessed with public speaking since FIRST LEGO League, where the presentation award mattered to me more than the robot did.</p>
