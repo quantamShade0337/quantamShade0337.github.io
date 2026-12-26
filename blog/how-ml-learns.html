@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>How ML actually learns, and why your brain never stops — Ethan Soh</title>
+  <meta name="description" content="A model gets one long training session, then it’s frozen. Your brain keeps changing, even asleep. How each one learns, side by side." />
+  <meta property="og:title" content="How ML actually learns, and why your brain never stops — Ethan Soh" />
+  <meta property="og:description" content="A model gets one long training session, then it’s frozen. Your brain keeps changing, even asleep. How each one learns, side by side." />
+  <meta property="og:image" content="https://ethansoh.com/ethan-photo.png" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,12 92,86 8,86' fill='%231d1d1f'/></svg>" />
+  <link rel="stylesheet" href="../style.css?v=20" />
+  <link rel="stylesheet" href="../blog.css?v=4" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-nav">
+    <nav class="container" aria-label="Main">
+      <a class="site-name" href="../index.html">Ethan Soh</a>
+      <ul>
+        <li><a href="../index.html#work">Work</a></li>
+        <li class="nav-extra"><a href="../index.html#open-source">Code</a></li>
+        <li class="nav-extra"><a href="../index.html#certs">Certs</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../blog.html" aria-current="true">Blog</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="post">
+    <article class="container">
+      <header class="post-head">
+        <p class="post-meta">Machine learning · <time datetime="2026-12-26">26 December 2026</time></p>
+        <h1>How ML actually learns, and why your brain never stops</h1>
+      </header>
+      <div class="cover wide" style="view-transition-name: cover-how-ml-learns"><picture><source media="(max-width: 720px)" srcset="assets/ml-cover-small.svg" /><img src="assets/ml-cover.svg" width="1080" height="500" alt="Two rows of bars. The top row keeps changing height to the end. The bottom row changes at first, then every bar stays the same." /></picture></div>
+      <div class="prose paper">
+        <p>Right now, reading this, your brain is changing. Some connections between your neurons are getting a bit stronger and some a bit weaker, and it’ll keep doing that until you die. It even does it while you sleep.</p>
+        <p>A machine learning model usually doesn’t. It gets one long training session, then someone locks it. After that it can answer a million questions and not learn a single thing from any of them.</p>
+        <p>People say these models work like a brain, and that’s partly true. But when you put the two side by side, the way they learn is where they split. I’ll use a model I helped build as the example, including why it only got about 60% right.</p>
+        <h2 id="neurons-dont-hold-the-memory">Neurons don’t hold the memory</h2>
+        <p>It’s easy to picture each neuron as a little box with a fact inside. One for your dog, one for your phone password. That’s not really how it works, in your head or in a model.</p>
+        <p>What matters is the <strong>connections</strong>. In your brain, one neuron passes a signal to the next across a gap called a synapse, and that link can be strong or weak. Learn something and some links change. A 2020 review of how memories are stored found that a stronger memory doesn’t use more neurons:</p>
+        <blockquote>
+          <p>“Rather, a stronger memory engages a greater number of synapses between engram cells”</p>
+          <p class="source"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7577560/">Josselyn and Tonegawa, Science, 2020</a>. Engram cells are the neurons that take part in a memory.</p>
+        </blockquote>
+        <p>It isn’t only the links. The same review says neurons also become easier to set off. But the links are the part that models copied.</p>
+        <p>A model has neurons too, except each one is just a bit of maths. It takes some numbers in, multiplies each by a <strong>weight</strong>, adds them up and passes the result on. The weight is the strength of the link. A big weight means “listen to this one” and a weight near zero means “ignore it”. Layers are just rows of these, each feeding the next.</p>
+        <p>So nothing in a model says “BCL6 positive cells are bigger”. That idea is smeared across loads of weights, the same way no single pixel holds a photo.</p>
+        <p>The sizes aren’t close, though. ResNet-18, the model we used, has <a href="https://docs.pytorch.org/vision/main/models/generated/torchvision.models.resnet18.html">about 11.7 million weights</a> in its standard version. One <a href="https://pubmed.ncbi.nlm.nih.gov/11418939/">count of five brains</a> put the outer layer alone, the neocortex, at about 164 trillion synapses. That’s roughly 14 million synapses for every weight, and a real synapse is far more complicated than one number.</p>
+        <h2 id="how-a-model-learns">How a model learns</h2>
+        <p>For a capstone project, I was in a team of nine that trained a model to look at a cell and say whether a gene called BCL6 was switched on. The <a href="bcl6.html">full story is in the BCL6 post</a>. Here’s what “trained” means.</p>
+        <ol>
+          <li><strong>Guess.</strong> Show it a cell. It gives a number between 0 and 1 for how likely the cell is to be positive. Say it goes with 0.3.</li>
+          <li><strong>Check.</strong> Look at the real answer. This cell was positive, so it should have said 1. It was off by 0.7.</li>
+          <li><strong>Blame.</strong> Work backwards through the layers and ask of every weight: if you’d been slightly bigger, would the mistake have been smaller or larger?</li>
+          <li><strong>Nudge.</strong> Move every weight a tiny bit in the direction that helps. Then show it the next cell.</li>
+        </ol>
+        <figure class="wide">
+          <a href="assets/ml-nudge-loop.webp"><img src="assets/ml-nudge-loop.webp" width="2100" height="730" loading="lazy" alt="Four steps in a loop: guess, check, blame, nudge" /></a>
+          <figcaption>The numbers here are made up to show the steps. Diagram made for this post.</figcaption>
+        </figure>
+        <p>Step 3 is the clever one. It’s called <strong>backpropagation</strong>, and the 1986 paper that made it famous sums up the whole loop:</p>
+        <blockquote>
+          <p>“repeatedly adjusts the weights of the connections in the network so as to minimize a measure of the difference between the actual output vector of the net and the desired output vector”</p>
+          <p class="source"><a href="https://link.springer.com/article/10.1038/323533a0">Rumelhart, Hinton and Williams, Nature, 1986</a></p>
+        </blockquote>
+        <p>In normal words: keep changing the links until the guesses match the answers.</p>
+        <h3 id="one-nudge-with-numbers">One nudge, with numbers</h3>
+        <p>Take a single weight. The signal coming through it was 0.8, and the guess was too low by 0.7. In a simple model, you multiply those to get how much this weight was involved: 0.56. Then you multiply by a small number called the learning rate, say 0.1, so you don’t overreact to one cell. The weight goes up by 0.056.</p>
+        <p>That’s it. It didn’t understand anything about the cell. It got slightly less wrong about it. In practice you average over a small batch of examples before each nudge, but the idea is the same.</p>
+        <p>Nudges can also be far smaller than that, which causes its own problem. If the number format can’t store a change that small, the weight doesn’t move at all. That’s what my <a href="fp16-vs-bf16.html">FP16 vs BF16 post</a> is about.</p>
+        <h3 id="watching-it-happen">Watching it happen</h3>
+        <p>Here’s a tiny model with 4,810 adjustable numbers learning to read handwritten digits. It starts with random weights, so it’s guessing.</p>
+        <figure class="wide">
+          <a href="assets/ml-learning-curve.webp"><img src="assets/ml-learning-curve.webp" width="2100" height="1080" loading="lazy" alt="Line chart rising from 11% with random weights to 89% after 100 nudges and 97% after 1,000" /></a>
+          <figcaption>Chart made for this post from a small test. The details are at the bottom.</figcaption>
+        </figure>
+        <p>Nobody told it what a 7 looks like. The first hundred nudges do most of the work, and the next nine hundred fight over the last few percent.</p>
+        <h2 id="how-your-brain-learns">How your brain learns</h2>
+        <p>Your brain doesn’t get a neat answer sheet, and nobody has found it running steps 1 to 4 in that form. Here’s what we do know.</p>
+        <p><strong>Links change based on timing.</strong> The old saying is “neurons that fire together, wire together”. The order matters too. In a <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7449969/">2020 study</a>, researchers took slices of young mouse brain and repeatedly set off a synapse, then made the receiving neuron fire 13 milliseconds later. The link got about 21% stronger. When the neuron fired 15 milliseconds <em>before</em> the synapse instead, the link got about 24% weaker.</p>
+        <p>So “your brain changes every millisecond” isn’t literally true, but it’s closer than it sounds. Milliseconds decide which way a link goes. The change itself then shows up over minutes.</p>
+        <figure class="wide">
+          <a href="assets/ml-synapse-change.webp"><img src="assets/ml-synapse-change.webp" width="2100" height="1000" loading="lazy" alt="Two microscope images of the same stretch of a mouse neuron, before and three minutes after one of its synapses was trained" /></a>
+          <figcaption>Part of a real mouse neuron. The small bumps are where synapses sit. Image: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7449969/">Tazerart and colleagues, 2020</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, cropped, enlarged and relabelled.</figcaption>
+        </figure>
+        <p><strong>New links grow.</strong> A model’s wiring is normally fixed, and only the strengths change. Your brain can build new wiring. In one study, mice learned to reach for food with a paw. Within an hour of training, 10.6% of the bumps where synapses sit were new, compared with 4.7% in mice that weren’t trained. The authors’ summary:</p>
+        <blockquote>
+          <p>“synaptic connections in the living mouse brain rapidly respond to motor-skill learning and permanently rewire”</p>
+          <p class="source"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2844762/">Xu and colleagues, Nature, 2009</a></p>
+        </blockquote>
+        <p><strong>It does have a kind of error signal.</strong> Some neurons that release dopamine respond to the gap between the reward you expected and the one you got. Wolfram Schultz, who studies them, explains it with a drinks machine in Japan. He couldn’t read the labels, pressed a random button and got exactly the drink he wanted:</p>
+        <blockquote>
+          <p>“This pleasant surprise is what we call a positive reward prediction error.”</p>
+          <p class="source"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4826767/">Schultz, Dialogues in Clinical Neuroscience, 2016</a></p>
+        </blockquote>
+        <p>That looks a lot like step 2. But it’s one broad message, “better than expected” or “worse than expected”. It doesn’t tell each synapse exactly how much it was to blame.</p>
+        <p><strong>It keeps working while you sleep.</strong> In mice that had just learned to run on a spinning rod, neurons used in training fired again during deep sleep, and blocking that stopped some of the new links from forming. The authors concluded that sleep “has a key role in promoting <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4447313/">learning-dependent synapse formation</a>”.</p>
+        <p>Most of this comes from mice, because you can’t easily watch single synapses in a living person.</p>
+        <h3 id="so-does-the-brain-do-backpropagation">So does the brain do backpropagation?</h3>
+        <p>Nobody knows, and people argue about it. The problem is step 3. To blame every link correctly, you’d need to send exact error messages backwards through the network. A 2019 review says that kind of learning “<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6382460/">appears biologically unrealistic</a>”, then goes through newer models that get close to it using simple rules real neurons might manage.</p>
+        <p>In 2020 a group including Geoffrey Hinton, one of the authors of that 1986 paper, <a href="https://www.neuroscience.ox.ac.uk/publications/1100959">argued</a> that the brain’s feedback connections might do a rough version of it. In 2024 an Oxford led team went the other way. They think the brain first settles its activity into a better answer, and only then changes the links to match. One of their reasons:</p>
+        <blockquote>
+          <p>“compared to the brain, backpropagation requires many more exposures to a stimulus to learn”</p>
+          <p class="source"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7615830/">Song and colleagues, Nature Neuroscience, 2024</a></p>
+        </blockquote>
+        <h2 id="side-by-side">Side by side</h2>
+        <div class="table-scroll wide" role="region" aria-label="How brains and models learn compared" tabindex="0">
+          <table><thead>
+            <tr><td></td><th scope="col">Your brain</th><th scope="col">A typical model</th></tr></thead><tbody>
+            <tr><td>What changes</td><td>Synapses, plus how easily neurons fire</td><td>Weights</td></tr>
+            <tr><td>Can it grow new links?</td><td>Yes</td><td>Usually not, the layout is fixed</td></tr>
+            <tr><td>What sets off a change</td><td>Timing, activity, surprise, reward</td><td>A measured error on an example</td></tr>
+            <tr><td>Who gets the blame</td><td>Still being argued about</td><td>Every weight, worked out exactly</td></tr>
+            <tr><td>Examples needed</td><td>Sometimes one</td><td>Often thousands or more</td></tr>
+            <tr><td>When it learns</td><td>All the time, including asleep</td><td>During training, then it stops</td></tr>
+            <tr><td>Learning something new</td><td>Old skills mostly survive</td><td>Old skills can get wiped</td></tr>
+            <tr><td>Copying what it knows</td><td>You have to teach someone</td><td>Copy the file</td></tr></tbody></table>
+        </div>
+        <p>The model doesn’t lose every row. You can’t hand a friend your ability to ride a bike, but you can copy a trained model perfectly in seconds.</p>
+        <h2 id="the-freeze">The freeze</h2>
+        <p>This is the biggest difference, and the one most people miss.</p>
+        <p>When training ends, the weights usually get locked. From then on the model only does step 1. It guesses, and nobody checks, blames or nudges.</p>
+        <figure class="wide">
+          <a href="assets/ml-when-learning-happens.webp"><img src="assets/ml-when-learning-happens.webp" width="2100" height="750" loading="lazy" alt="Two timelines. The brain is changing the whole way along. The model changes during training, then is frozen" /></a>
+          <figcaption>Diagram made for this post.</figcaption>
+        </figure>
+        <p>“But ChatGPT remembers what I said earlier.” It does, because the chat gets fed back in with each new message. It’s rereading, not learning. OpenAI’s GPT-3 paper describes showing a model a few examples this way:</p>
+        <blockquote>
+          <p>“but no weight updates are allowed”</p>
+          <p class="source"><a href="https://arxiv.org/abs/2005.14165">Brown and colleagues, 2020</a></p>
+        </blockquote>
+        <p>Think of someone who can’t form new memories but carries a really good notebook. While the notebook’s open, they seem to know you. Close it and you’re a stranger. Memory features in chat apps are mostly a better notebook. A company can also use old chats to train its next version, but that’s a new training run, not the model learning from you as you talk.</p>
+        <h2 id="why-not-just-leave-it-on">Why not just leave it on?</h2>
+        <p>Because models are bad at learning one thing after another. Training on something new moves the same weights that held the old stuff. A 2017 paper calls this <strong>catastrophic forgetting</strong>:</p>
+        <blockquote>
+          <p>“the tendency for knowledge of the previously learned task(s) (e.g., task A) to be abruptly lost”</p>
+          <p class="source"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5380101/">Kirkpatrick and colleagues, PNAS, 2017</a></p>
+        </blockquote>
+        <p>It sounds dramatic, so here’s the same tiny model trying it. First it trained only on the digits 0 to 4. Then it trained only on 5 to 9, and never saw the old ones again.</p>
+        <figure class="wide">
+          <a href="assets/ml-forgetting.webp"><img src="assets/ml-forgetting.webp" width="2100" height="1130" loading="lazy" alt="Line chart. Accuracy on digits 0 to 4 climbs to 98.5%, then drops to 0.1% once training switches to digits 5 to 9" /></a>
+          <figcaption>Chart made for this post from a small test. The details are at the bottom.</figcaption>
+        </figure>
+        <p>It went from 98.5% on the old digits to 0.1%. Within 50 nudges most of it was gone. This is close to the worst case, because the model was never shown an old digit again and nothing rewarded it for ever answering 0 to 4. Mixing some old examples back in is a common way to soften it. But it shows why companies don’t let a model quietly learn from whoever’s typing. There’s a safety side too, since strangers could teach it rubbish.</p>
+        <p>You forget things as well, but learning to cook doesn’t delete how to swim. Part of the reason may be that your brain spreads skills out and protects the links it already has. The paw reaching study found that “<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2844762/">different motor skills are encoded by different sets of synapses</a>”. The 2017 paper borrowed the idea of protecting old links, and made the weights that mattered most for old tasks harder to move. It helped.</p>
+        <h2 id="why-ours-got-stuck-at-about-60">Why ours got stuck at about 60%</h2>
+        <p>Our model had 214,392 pictures of single cells to learn from. It started from a version that had already seen over a million everyday photos, so its weights weren’t random. Then we tested it on 34,835 cells from four biopsies it had never seen.</p>
+        <p>It got about 60% right. Calling every cell negative would have got 55%.</p>
+        <figure class="wide">
+          <a href="assets/bcl6-model-hits-and-misses.webp"><img src="assets/bcl6-model-hits-and-misses.webp" width="2100" height="810" loading="lazy" alt="76.6% of really negative cells were called right, but only 39.4% of really positive ones" /></a>
+          <figcaption>Blue is what the model got right, grey is what it got wrong. Chart made for the BCL6 post from our capstone results.</figcaption>
+        </figure>
+        <p>If learning is just “get less wrong, thousands of times”, why didn’t it keep going? We didn’t test each reason separately, so these are guesses:</p>
+        <ol>
+          <li><strong>The clue might barely be there.</strong> Our pictures were grey images of cell nuclei with no BCL6 stain. When we put 25 positive cells next to 25 negative ones, it looked close to random to us too. Nudging can find a faint pattern, but it can’t add information the picture doesn’t have.</li>
+          <li><strong>Lots of cells isn’t lots of examples.</strong> Those 214,392 cells came from just 23 biopsies. Cells from one biopsy share a patient, a stain and a microscope setting, so it’s a bit like learning English from 23 people who each talk a lot.</li>
+          <li><strong>It couldn’t adjust.</strong> The score changed depending on which biopsy it got. Someone looking at an unusually dark slide can get used to it after a few minutes. Our model was frozen, so its thousandth cell from a strange biopsy got the same treatment as its first.</li>
+        </ol>
+        <p>That last one is this whole post in one example. By the time our model met something new, it had already stopped learning.</p>
+        <h2 id="so-is-it-like-a-brain">So is it like a brain?</h2>
+        <p>They share one really good idea: put the knowledge in the connections, and learn by changing them. Almost everything after that is different. A model learns with exact maths, in one go, from a mountain of examples, then stops. You learn from messy signals, sometimes from one example, and you never stop.</p>
+        <p>People are working on models that keep learning without wiping themselves. Until that works well, the thing you’re chatting to isn’t getting to know you. You’re the only one in that conversation who’s learning.</p>
+        <h2 id="sources">Sources</h2>
+        <ol class="refs">
+          <li>Josselyn SA, Tonegawa S. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7577560/">Memory engrams: Recalling the past and imagining the future</a>. Science, 2020.</li>
+          <li>PyTorch. <a href="https://docs.pytorch.org/vision/main/models/generated/torchvision.models.resnet18.html">ResNet-18 documentation</a>. Used for the number of weights.</li>
+          <li><a href="https://pubmed.ncbi.nlm.nih.gov/11418939/">Total regional and global number of synapses in the human brain neocortex</a>. Abstract only. The brains were from five young men.</li>
+          <li>Rumelhart DE, Hinton GE, Williams RJ. <a href="https://link.springer.com/article/10.1038/323533a0">Learning representations by back-propagating errors</a>. Nature, 1986. Abstract only.</li>
+          <li>Tazerart S and colleagues. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7449969/">A spike-timing-dependent plasticity rule for dendritic spines</a>. Nature Communications, 2020.</li>
+          <li>Xu T and colleagues. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2844762/">Rapid formation and selective stabilization of synapses for enduring motor memories</a>. Nature, 2009.</li>
+          <li>Schultz W. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4826767/">Dopamine reward prediction error coding</a>. Dialogues in Clinical Neuroscience, 2016.</li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4447313/">Sleep promotes branch-specific formation of dendritic spines after learning</a>. Science, 2014.</li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6382460/">Theories of Error Back-Propagation in the Brain</a>. Trends in Cognitive Sciences, 2019.</li>
+          <li>Lillicrap TP and colleagues. <a href="https://www.neuroscience.ox.ac.uk/publications/1100959">Backpropagation and the brain</a>. Nature Reviews Neuroscience, 2020. Abstract only.</li>
+          <li>Song Y and colleagues. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7615830/">Inferring neural activity before plasticity as a foundation for learning beyond backpropagation</a>. Nature Neuroscience, 2024.</li>
+          <li>Brown TB and colleagues. <a href="https://arxiv.org/abs/2005.14165">Language Models are Few-Shot Learners</a>. 2020.</li>
+          <li>Kirkpatrick J and colleagues. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5380101/">Overcoming catastrophic forgetting in neural networks</a>. PNAS, 2017.</li>
+          <li>Neural Network November. Capstone II, Google AI Accelerator. Our team’s slides, used for the BCL6 model results.</li>
+        </ol>
+        <p><strong>How the digit tests were run.</strong> One hidden layer of 64 neurons, trained in batches of 32 on 1,347 small handwritten digits from scikit-learn and tested on 450 it hadn’t seen. Every number is the average of 10 runs with different random starts.</p>
+      </div>
+    </article>
+    <aside class="post-end">
+      <div class="container">
+        <a class="next-post" href="iq-brain.html"><span>Read next</span><strong>What IQ actually looks like inside a brain</strong></a>
+        <a class="link-chevron" href="../blog.html">All posts <span>›</span></a>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="footer blog-footer">
+    <div class="container footer-inner">
+      <p>© 2026 Ethan Soh.</p>
+      <div class="footer-links">
+        <a href="../photography.html">Photos</a>
+        <a href="https://github.com/quantamShade0337" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/ethan-soh-9548863a9/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
