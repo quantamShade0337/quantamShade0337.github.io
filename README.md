@@ -24,7 +24,8 @@ style.css       # design system + components
 main.js         # interactions, repo/cert rendering
 blog.html       # blog index
 blog/           # one HTML file per post, images in blog/assets
-blog.css        # blog index + post styles
+blog.css        # blog index + post styles, and the print layout for PDFs
+blog/pdf/       # a PDF of every post, made by tools/make_pdfs.py
 DESIGN.md       # Apple design spec the site follows
 index.old.html  # previous version (kept as reference)
 ```
@@ -57,6 +58,7 @@ Test helper: `?snap` disables entrance animations (for screenshots).
    ```
 
 3. Give its cover the same `view-transition-name` in both files, so the image carries over when you open it.
+4. Point the post's Download PDF link at `pdf/my-post.pdf`, then run `python3 tools/make_pdfs.py`. Run it again whenever you edit a post, or its PDF will be out of date. It needs Google Chrome.
 
 ## Contact
 

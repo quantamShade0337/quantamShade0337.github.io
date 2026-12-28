@@ -110,3 +110,48 @@
 @media (prefers-contrast: more) {
   .post-meta, .blog-head p, .next-post span { color: var(--ink); }
 }
+
+/* PDF downloads. tools/make_pdfs.py prints each post with the rules below. */
+.pdf-link { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin-top: 14px; color: var(--link); font-size: 17px; letter-spacing: -.01em; }
+.pdf-link:hover { text-decoration: underline; }
+.pdf-link svg { width: 17px; height: 17px; }
+
+@page {
+  size: A4;
+  margin: 18mm 18mm 20mm;
+  @bottom-left { content: "ethansoh.com"; color: #6e6e73; font: 8.5pt Inter, "Helvetica Neue", Arial, sans-serif; }
+  @bottom-right { content: counter(page) " of " counter(pages); color: #6e6e73; font: 8.5pt Inter, "Helvetica Neue", Arial, sans-serif; }
+}
+@media print {
+  :root { --sans: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; --mono: ui-monospace, Menlo, "DejaVu Sans Mono", monospace; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .skip, .site-nav, .pdf-link, .post-end, .blog-footer .footer-links { display: none; }
+  .post .container, .blog-footer .container { max-width: none; width: auto; padding: 0; margin: 0; }
+  .post-head { padding: 0 0 7mm; }
+  .post-head h1 { font-size: 30pt; line-height: 1.08; }
+  .post-meta { font-size: 9.5pt; }
+  .post .cover.wide { aspect-ratio: 1080 / 500; border-radius: 12px; }
+  .prose { max-width: none; padding: 8mm 0 0; font-size: 11pt; line-height: 1.55; }
+  .prose h2 { font-size: 17pt; }
+  .prose h3 { font-size: 13pt; }
+  .prose h2, .prose h3 { break-after: avoid; }
+  .prose p, .prose li { orphans: 3; widows: 3; }
+  .prose blockquote, .prose figure, .prose tr, .prose pre, .steps { break-inside: avoid; }
+  .prose .wide { width: auto; margin-left: 0; transform: none; }
+  .prose figure > a { padding: 12px; border-radius: 12px; }
+  .prose figure img { width: auto; max-width: 100%; max-height: 105mm; margin: 0 auto; }
+  .prose figcaption, .prose blockquote .source { font-size: 9pt; }
+  .prose figcaption { max-width: none; margin-top: 8px; }
+  .table-scroll { overflow: visible; }
+  .prose table, .prose .compact table { min-width: 0 !important; font-size: 8.5pt; }
+  .prose th { font-size: 8.5pt; }
+  .prose th, .prose td { padding: 7px 10px 7px 0; }
+  .prose thead { display: table-header-group; }
+  .prose pre { white-space: pre-wrap; padding: 12px 14px; }
+  .prose .steps ol, .prose .steps ul { grid-template-columns: repeat(3, 1fr); }
+  .prose .steps { padding: 18px; font-size: 9pt; }
+  .prose ul, .prose ol { padding-left: 1.5em; }
+  .prose .refs { padding-left: 2.2em; font-size: 9pt; }
+  .post + .blog-footer { margin-top: 10mm; padding: 4mm 0 0; background: none; }
+  .blog-footer p { font-size: 9pt; }
+}
