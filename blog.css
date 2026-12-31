@@ -26,8 +26,19 @@
 .post-row .cover { aspect-ratio: 4 / 3; border-radius: 16px; }
 .post-row.no-cover { grid-template-columns: 1fr; }
 
+/* Guest posts */
+.friends { padding: 56px 0 64px; border-top: 1px solid var(--hairline); }
+.friends > h2 { font-size: clamp(28px, 3.6vw, 40px); font-weight: 600; line-height: 1.1; letter-spacing: -.03em; }
+.friends ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 28px; margin-top: 30px; list-style: none; }
+.friend-post { display: block; transition: transform .1s ease-out; }
+.friend-post:active { transform: scale(.988); }
+.friend-post .cover { margin-bottom: 18px; aspect-ratio: 4 / 3; border-radius: 16px; }
+.friend-post .post-meta span { white-space: nowrap; }
+.friend-post h3 { margin: 8px 0 10px; font-size: 23px; font-weight: 600; line-height: 1.15; letter-spacing: -.022em; text-wrap: balance; }
+.friend-post p:last-child { color: #515154; font-size: 16px; line-height: 1.5; letter-spacing: -.01em; }
+
 @media (hover: hover) {
-  .lead-post:hover h2, .post-row:hover h2, .next-post:hover strong { color: var(--link); }
+  .friend-post:hover h3, .lead-post:hover h2, .post-row:hover h2, .next-post:hover strong { color: var(--link); }
 }
 
 /* Post */
@@ -93,6 +104,11 @@
   .post-row { grid-template-columns: 1fr 104px; gap: 20px; align-items: start; padding: 26px 0; }
   .post-row .cover { aspect-ratio: 1; }
   .post-list { padding-bottom: 72px; }
+  .friends { padding: 40px 0 32px; }
+  .friends ul { grid-template-columns: 1fr; gap: 0; margin-top: 12px; }
+  .friends li + li { border-top: 1px solid var(--hairline); }
+  .friend-post { display: grid; grid-template-columns: 1fr 104px; gap: 20px; align-items: start; padding: 24px 0; }
+  .friend-post .cover { order: 1; margin: 0; aspect-ratio: 1; }
   .blog-footer .footer-links { margin-left: 0; }
   .prose { padding: 40px 0 64px; font-size: 18px; }
   .prose figure > a { padding: 14px; border-radius: 16px; }
@@ -105,7 +121,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
-  .lead-post:active, .post-row:active { transform: none; opacity: .7; }
+  .lead-post:active, .post-row:active, .friend-post:active { transform: none; opacity: .7; }
 }
 @media (prefers-contrast: more) {
   .post-meta, .blog-head p, .next-post span { color: var(--ink); }

@@ -57,6 +57,8 @@ Test helper: `?snap` disables entrance animations (for screenshots).
    </ul>
    ```
 
+   A post by a friend goes at the top of the "Research with friends" section instead. Copy one of the cards there, and leave the lead post alone.
+
 3. Give its cover the same `view-transition-name` in both files, so the image carries over when you open it.
 4. Point the post's Download PDF link at `pdf/my-post.pdf`, then run `python3 tools/make_pdfs.py`. Run it again whenever you edit a post, or its PDF will be out of date. It needs Google Chrome.
 
